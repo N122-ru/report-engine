@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { BookOpen, UploadCloud, X } from 'lucide-react';
+import { Icon } from './Icon';
 
 interface ReportGuideModalProps {
   onClose: () => void;
@@ -56,7 +57,7 @@ export const ReportGuideModal: React.FC<ReportGuideModalProps> = ({ onClose, onV
         <header className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-7 sm:py-5">
           <div>
             <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-blue-700">
-              <BookOpen className="h-4 w-4" aria-hidden="true" />
+              <Icon icon={BookOpen} size="lg" aria-hidden="true" />
               Самостоятельная сборка
             </div>
             <h2 id="report-guide-title" ref={titleRef} tabIndex={-1} className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
@@ -67,7 +68,7 @@ export const ReportGuideModal: React.FC<ReportGuideModalProps> = ({ onClose, onV
             </p>
           </div>
           <button type="button" onClick={onClose} aria-label="Закрыть шпаргалку" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
-            <X className="h-5 w-5" aria-hidden="true" />
+            <Icon icon={X} size="lg" aria-hidden="true" />
           </button>
         </header>
 
@@ -160,7 +161,7 @@ export const ReportGuideModal: React.FC<ReportGuideModalProps> = ({ onClose, onV
             onClick={() => { skipFocusRestore.current = true; onVerify(); }}
             className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
-            <UploadCloud className="h-4 w-4" aria-hidden="true" />
+            <Icon icon={UploadCloud} size="md" aria-hidden="true" />
             Проверить .DOCX
           </button>
         </footer>

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { UploadCloud, X } from 'lucide-react';
+import { Icon } from './Icon';
 
 interface ImportDocxModalProps {
   isOpen: boolean;
@@ -41,7 +42,7 @@ export const ImportDocxModal: React.FC<ImportDocxModalProps> = ({
       <div className="w-full max-w-2xl rounded-xl bg-white shadow-xl overflow-hidden border border-slate-200">
         <div className="flex items-center justify-between border-b px-4 sm:px-5 py-3 bg-slate-50">
           <div className="flex items-center gap-2">
-            <UploadCloud className="h-4 w-4 text-blue-600" />
+            <Icon icon={UploadCloud} size="lg" className="text-blue-600" />
             <h3 className="text-xs sm:text-sm font-bold text-slate-900 truncate">
               Импорт существующего отчёта DOCX
             </h3>
@@ -51,7 +52,7 @@ export const ImportDocxModal: React.FC<ImportDocxModalProps> = ({
             aria-label="Закрыть"
             className="rounded-lg p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700 transition-colors shrink-0"
           >
-            <X className="h-4 w-4" />
+            <Icon icon={X} size="lg" />
           </button>
         </div>
 

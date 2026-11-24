@@ -17,6 +17,7 @@ import {
   CheckCircle, XCircle, ShieldCheck, Eye, Wand2,
   ZoomIn, ZoomOut, Maximize2, SlidersHorizontal, ChevronDown
 } from 'lucide-react';
+import { Icon } from './Icon';
 
 interface DocumentPreviewProps {
   meta: ReportMetadata;
@@ -837,7 +838,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <Eye className="h-3.5 w-3.5" />
+            <Icon icon={Eye} size="sm" />
             <span className="hidden sm:inline">Макет А4</span>
             <span className="sm:hidden">А4</span>
           </button>
@@ -849,7 +850,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <ShieldCheck className="h-3.5 w-3.5" />
+            <Icon icon={ShieldCheck} size="sm" />
             <span className="hidden sm:inline">Нормоконтроль</span>
             <span className="sm:hidden">ГОСТ</span>
             <span
@@ -881,7 +882,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                 className="p-1 rounded hover:bg-white text-slate-700 disabled:opacity-40 transition-all"
                 title="Уменьшить масштаб (–10%)"
               >
-                <ZoomOut className="h-3.5 w-3.5" />
+                <Icon icon={ZoomOut} size="sm" />
               </button>
               <button
                 type="button"
@@ -898,7 +899,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                 className="p-1 rounded hover:bg-white text-slate-700 disabled:opacity-40 transition-all"
                 title="Увеличить масштаб (+10%)"
               >
-                <ZoomIn className="h-3.5 w-3.5" />
+                <Icon icon={ZoomIn} size="sm" />
               </button>
               <button
                 type="button"
@@ -908,7 +909,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                 }`}
                 title={isFitWidth ? "Отключить подгонку по ширине" : "Подогнать масштаб по ширине окна"}
               >
-                <Maximize2 className="h-3.5 w-3.5" />
+                <Icon icon={Maximize2} size="sm" />
               </button>
             </div>
           )}
@@ -925,9 +926,9 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               }`}
               title="Настройки оформления и верстки документа по ГОСТ 7.32"
             >
-              <SlidersHorizontal className="h-3.5 w-3.5 text-slate-500" />
+              <Icon icon={SlidersHorizontal} size="sm" className="text-slate-500" />
               <span>Оформление</span>
-              <ChevronDown className={`h-3 w-3 transition-transform ${isSettingsOpen ? 'rotate-180' : ''}`} />
+              <Icon icon={ChevronDown} size="sm" className={`transition-transform ${isSettingsOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {isSettingsOpen && (
@@ -1544,7 +1545,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1.5 text-xs font-bold text-amber-900">Есть замечания</span>
                 ) : linterStatus.isValid ? (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
-                    <CheckCircle className="h-4 w-4" /> Готово
+                    <Icon icon={CheckCircle} size="md" /> Готово
                   </span>
                 ) : (
                   <button
@@ -1552,7 +1553,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                     onClick={onAutofix}
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition-colors"
                   >
-                    <Wand2 className="h-3.5 w-3.5" /> Исправить автоматически
+                    <Icon icon={Wand2} size="sm" /> Исправить автоматически
                   </button>
                 )}
               </div>
@@ -1588,7 +1589,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                     key={i}
                     className="rounded-lg bg-red-50 border border-red-200 p-3 text-xs text-red-800 flex items-start gap-2"
                   >
-                    <XCircle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
+                    <Icon icon={XCircle} size="md" className="text-red-600 shrink-0 mt-0.5" />
                     <span>{err}</span>
                   </div>
                 ))}
@@ -1614,7 +1615,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
 
             {linterStatus.errors.length === 0 && linterStatus.warnings.length === 0 && (
               <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-4 text-xs text-emerald-800 flex items-center gap-2">
-                <CheckCircle className="h-5 w-5 text-emerald-600 shrink-0" />
+                <Icon icon={CheckCircle} size="lg" className="text-emerald-600 shrink-0" />
                 <div>
                   <p className="font-bold">Замечаний нет</p>
                   <p className="text-emerald-700 mt-0.5">

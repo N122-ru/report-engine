@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { X, Plus, Trash2 } from 'lucide-react';
+import { Icon } from './Icon';
 import { buildMarkdownTable } from '../services/tableMarkdown';
 
 interface TableModalProps {
@@ -53,7 +54,7 @@ export const TableModal: React.FC<TableModalProps> = ({ isOpen, onClose, onInser
         <div className="flex items-center justify-between border-b pb-3 shrink-0">
           <h3 className="text-base sm:text-lg font-bold text-slate-800">Конструктор таблицы по ГОСТ</h3>
           <button onClick={onClose} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600">
-            <X className="h-5 w-5" />
+            <Icon icon={X} size="lg" />
           </button>
         </div>
 
@@ -107,7 +108,7 @@ export const TableModal: React.FC<TableModalProps> = ({ isOpen, onClose, onInser
                         className="text-slate-400 hover:text-red-500"
                         title="Удалить строку"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Icon icon={Trash2} size="sm" />
                       </button>
                     </td>
                   </tr>
@@ -122,7 +123,7 @@ export const TableModal: React.FC<TableModalProps> = ({ isOpen, onClose, onInser
               type="button"
               className="flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700"
             >
-              <Plus className="h-4 w-4" /> Добавить строку
+              <Icon icon={Plus} size="md" /> Добавить строку
             </button>
             <div className="flex gap-2">
               <button

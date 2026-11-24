@@ -14,6 +14,7 @@ Own the React and TypeScript single-page application, its browser-side services,
 
 - Keep user-facing UI copy, validation messages, and report-facing text in Russian.
 - Keep TypeScript, CSS class names, tests, comments, and developer documentation in English.
+- All Lucide icons go through `src/components/Icon.tsx` with the `sm`/`md`/`lg`/`xl` scale; do not use ad-hoc size classes on icons.
 - Preserve parity between browser-side mirrors and their backend counterparts where the root guidance requires it.
 - `src/services/previewLinter.ts` owns the deferred preview compliance summary; `DocumentPreview.tsx` consumes it alongside rendering and pagination services.
 - Custom logos are limited to 2 MiB and accepted only when their bytes match PNG or JPEG signatures; client checks are UX validation and the backend remains authoritative.

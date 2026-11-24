@@ -3,6 +3,7 @@ import {
   X, Copy, Check, Bot, 
   ClipboardCheck, Layers
 } from 'lucide-react';
+import { Icon } from './Icon';
 import { ReportMetadata } from '../types';
 
 interface AiPromptModalProps {
@@ -387,7 +388,7 @@ ${outputRule}
         {/* Modal header. */}
         <div className="flex items-center justify-between border-b px-4 sm:px-5 py-3 bg-slate-50 shrink-0">
           <div className="flex items-center gap-2">
-            <Bot className="h-4 w-4 text-blue-600" />
+            <Icon icon={Bot} size="lg" className="text-blue-600" />
             <h3 className="text-xs sm:text-sm font-bold text-slate-900 truncate">
               Генератор промптов для нейросети
             </h3>
@@ -397,7 +398,7 @@ ${outputRule}
             aria-label="Закрыть"
             className="rounded-lg p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700 transition-colors shrink-0"
           >
-            <X className="h-4 w-4" />
+            <Icon icon={X} size="lg" />
           </button>
         </div>
 
@@ -421,7 +422,7 @@ ${outputRule}
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
-            <ClipboardCheck className="h-3.5 w-3.5" />
+            <Icon icon={ClipboardCheck} size="sm" />
             <span>2. Вставить ответ нейросети</span>
             {rawAiText.trim() && (
               <span className="ml-1 rounded-full bg-emerald-500 w-1.5 h-1.5" />
@@ -521,11 +522,11 @@ ${outputRule}
                     >
                       {copiedKey === selectedPromptKey ? (
                         <>
-                          <Check className="h-3 w-3" /> Скопировано!
+                          <Icon icon={Check} size="sm" /> Скопировано!
                         </>
                       ) : (
                         <>
-                          <Copy className="h-3 w-3" /> Скопировать
+                          <Icon icon={Copy} size="sm" /> Скопировать
                         </>
                       )}
                     </button>

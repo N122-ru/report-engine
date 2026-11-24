@@ -3,6 +3,7 @@ import {
   Images, Upload, Plus, Trash2, CheckCircle2, Clock, 
   Copy, Check, FileImage
 } from 'lucide-react';
+import { Icon } from './Icon';
 
 interface ImageGalleryProps {
   images: File[];
@@ -134,7 +135,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
       <div className="flex flex-wrap items-center justify-between border-b border-slate-200 bg-slate-50/90 px-4 py-2.5 gap-2 shrink-0">
         <div className="flex items-center gap-2">
           <div className="rounded-lg bg-purple-100 p-1 text-purple-700">
-            <Images className="h-4 w-4" />
+            <Icon icon={Images} size="md" />
           </div>
           <div>
             <div className="flex items-center gap-2">
@@ -175,7 +176,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
               className="flex items-center gap-1 rounded-lg border border-purple-200 bg-purple-50 px-2.5 py-1 text-[11px] font-bold text-purple-700 hover:bg-purple-100 transition-colors shadow-sm"
               title="Вставить все невставленные рисунки по порядку"
             >
-              <Copy className="h-3 w-3" /> Вставить все в текст
+              <Icon icon={Copy} size="sm" /> Вставить все в текст
             </button>
           )}
 
@@ -196,7 +197,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
             onClick={() => fileInputRef.current?.click()}
             className="flex items-center gap-1.5 rounded-lg bg-purple-600 px-3 py-1 text-xs font-bold text-white hover:bg-purple-700 shadow-sm active:scale-95 transition-all"
           >
-            <Upload className="h-3.5 w-3.5" /> Загрузить фото
+            <Icon icon={Upload} size="sm" /> Загрузить фото
           </button>
         </div>
       </div>
@@ -217,7 +218,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
             className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-slate-300 rounded-xl cursor-pointer hover:border-purple-400 hover:bg-purple-50/30 transition-all text-center group"
           >
             <div className="rounded-full bg-purple-100/70 p-3 text-purple-600 group-hover:scale-110 transition-transform mb-2">
-              <Upload className="h-6 w-6" />
+              <Icon icon={Upload} size="xl" />
             </div>
             <p className="text-xs font-bold text-slate-700 mb-0.5">
               Загрузите пачку скриншотов сюда (выберите сразу несколько файлов или перетащите)
@@ -251,18 +252,18 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
                         className="h-full w-full object-contain"
                       />
                     ) : (
-                      <FileImage className="h-8 w-8 text-slate-400" />
+                      <Icon icon={FileImage} size="xl" className="text-slate-400" />
                     )}
 
                     {/* Status badge. */}
                     <div className="absolute top-1 left-1">
                       {inserted ? (
                         <span className="flex items-center gap-0.5 rounded bg-emerald-600/90 backdrop-blur-sm px-1 py-0.5 text-[9px] font-bold text-white shadow-sm">
-                          <CheckCircle2 className="h-2.5 w-2.5" /> Вставлен
+                          <Icon icon={CheckCircle2} size="sm" /> Вставлен
                         </span>
                       ) : (
                         <span className="flex items-center gap-0.5 rounded bg-amber-500/90 backdrop-blur-sm px-1 py-0.5 text-[9px] font-bold text-white shadow-sm">
-                          <Clock className="h-2.5 w-2.5" /> В очереди
+                          <Icon icon={Clock} size="sm" /> В очереди
                         </span>
                       )}
                     </div>
@@ -274,7 +275,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
                       className="absolute top-1 right-1 rounded bg-black/60 p-1 text-white opacity-0 group-hover:opacity-100 hover:bg-red-600 transition-all"
                       title="Удалить из пула"
                     >
-                      <Trash2 className="h-3 w-3" />
+                      <Icon icon={Trash2} size="sm" />
                     </button>
                   </div>
 
@@ -299,7 +300,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
                         }`}
                         title="Вставить этот рисунок в текущую позицию курсора в тексте"
                       >
-                        <Plus className="h-3 w-3" /> Вставить
+                        <Icon icon={Plus} size="sm" /> Вставить
                       </button>
 
                       <button
@@ -309,9 +310,9 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
                         title="Скопировать Markdown-код рисунка"
                       >
                         {copiedName === img.name ? (
-                          <Check className="h-3 w-3 text-emerald-600" />
+                          <Icon icon={Check} size="sm" className="text-emerald-600" />
                         ) : (
-                          <Copy className="h-3 w-3" />
+                          <Icon icon={Copy} size="sm" />
                         )}
                       </button>
                     </div>

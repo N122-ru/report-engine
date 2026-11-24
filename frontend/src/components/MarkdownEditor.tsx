@@ -3,6 +3,7 @@ import {
   Bold, Italic, Code, Heading1, Heading2, Table, Image as ImageIcon, 
   Wand2, FileCode, Sigma, List, ListOrdered, BookOpen
 } from 'lucide-react';
+import { Icon } from './Icon';
 import { autofixMarkdown } from '../services/api';
 import { MediaDrawer } from './MediaDrawer';
 import { ImageLayout } from '../types';
@@ -150,7 +151,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             className="rounded p-1.5 text-slate-600 hover:bg-slate-200"
             title="Жирный (Ctrl+B)"
           >
-            <Bold className="h-4 w-4" />
+            <Icon icon={Bold} size="md" />
           </button>
           <button
             type="button"
@@ -158,7 +159,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             className="rounded p-1.5 text-slate-600 hover:bg-slate-200"
             title="Курсив (Ctrl+I)"
           >
-            <Italic className="h-4 w-4" />
+            <Icon icon={Italic} size="md" />
           </button>
           <button
             type="button"
@@ -166,7 +167,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             className="rounded p-1.5 text-slate-600 hover:bg-slate-200"
             title="Инлайн код"
           >
-            <Code className="h-4 w-4" />
+            <Icon icon={Code} size="md" />
           </button>
 
           <div className="h-4 w-px bg-slate-300 mx-1 hidden sm:block" />
@@ -178,7 +179,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             className="rounded p-1.5 font-bold text-slate-700 hover:bg-slate-200"
             title="Заголовок 1 уровня (# Цель работы)"
           >
-            <Heading1 className="h-4 w-4" />
+            <Icon icon={Heading1} size="md" />
           </button>
           <button
             type="button"
@@ -186,7 +187,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             className="rounded p-1.5 font-bold text-slate-700 hover:bg-slate-200"
             title="Заголовок 2 уровня (## 1. Ход работы)"
           >
-            <Heading2 className="h-4 w-4" />
+            <Icon icon={Heading2} size="md" />
           </button>
 
           <div className="h-4 w-px bg-slate-300 mx-1 hidden sm:block" />
@@ -198,7 +199,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             className="rounded p-1.5 text-slate-600 hover:bg-slate-200"
             title="Нумерованный список хода работы (1. Пункт)"
           >
-            <ListOrdered className="h-4 w-4 text-slate-700" />
+            <Icon icon={ListOrdered} size="md" className="text-slate-700" />
           </button>
           <button
             type="button"
@@ -206,7 +207,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             className="rounded p-1.5 text-slate-600 hover:bg-slate-200"
             title="Маркированный перечень (– Элемент)"
           >
-            <List className="h-4 w-4 text-slate-700" />
+            <Icon icon={List} size="md" className="text-slate-700" />
           </button>
 
           <div className="h-4 w-px bg-slate-300 mx-1 hidden sm:block" />
@@ -218,7 +219,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             className="flex items-center gap-1 rounded bg-slate-200/80 px-2 py-1 font-semibold text-slate-700 hover:bg-slate-300 transition-colors"
             title="Вставить формулу LaTeX ($n = 8$, $2^8 - 2 = 254$)"
           >
-            <Sigma className="h-3.5 w-3.5 text-amber-600" />
+            <Icon icon={Sigma} size="sm" className="text-amber-600" />
             <span className="hidden sm:inline">Формула</span>
           </button>
 
@@ -228,7 +229,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             className="flex items-center gap-1 rounded bg-slate-200/80 px-2 py-1 font-semibold text-slate-700 hover:bg-slate-300 transition-colors"
             title="Вставить листинг программного кода"
           >
-            <FileCode className="h-3.5 w-3.5 text-blue-600" />
+            <Icon icon={FileCode} size="sm" className="text-blue-600" />
             <span className="hidden sm:inline">Листинг</span>
           </button>
 
@@ -238,7 +239,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             className="flex items-center gap-1 rounded bg-slate-200/80 px-2 py-1 font-semibold text-slate-700 hover:bg-slate-300 transition-colors"
             title="Конструктор таблицы по ГОСТ"
           >
-            <Table className="h-3.5 w-3.5 text-emerald-600" />
+            <Icon icon={Table} size="sm" className="text-emerald-600" />
             <span className="hidden sm:inline">Таблица</span>
           </button>
 
@@ -252,7 +253,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             }`}
             title="Открыть шторку скриншотов и иллюстраций"
           >
-            <ImageIcon className="h-3.5 w-3.5" />
+            <Icon icon={ImageIcon} size="sm" />
             <span>Медиа</span>
             <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
               isMediaDrawerOpen ? 'bg-white/25 text-white' : 'bg-purple-200/80 text-purple-900'
@@ -267,7 +268,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             className="flex items-center gap-1 rounded bg-slate-200/80 px-2 py-1 font-semibold text-slate-700 hover:bg-slate-300 transition-colors"
             title="Вставить раздел 'Список использованных источников' по ГОСТ"
           >
-            <BookOpen className="h-3.5 w-3.5 text-indigo-600" />
+            <Icon icon={BookOpen} size="sm" className="text-indigo-600" />
             <span className="hidden sm:inline">Источники</span>
           </button>
 
@@ -295,7 +296,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             className="flex items-center gap-1 rounded bg-emerald-50 border border-emerald-300 px-2.5 py-1 font-bold text-emerald-800 hover:bg-emerald-100 active:scale-95 transition-all disabled:opacity-50"
             title="Автоматически убрать точки в заголовках, исправить тире в подписях и неразрывные пробелы по ГОСТ"
           >
-            <Wand2 className="h-3.5 w-3.5 text-emerald-600" />
+            <Icon icon={Wand2} size="sm" className="text-emerald-600" />
             <span className="hidden sm:inline">Автоисправление</span>
             <span className="sm:hidden">Авто</span>
           </button>

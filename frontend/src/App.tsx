@@ -51,6 +51,7 @@ import {
   SubjectPreset 
 } from './services/profiles';
 import { FileEdit, Settings2, Plus, BookOpen, Eye } from 'lucide-react';
+import { Icon } from './components/Icon';
 
 const REPORT_META_KEY = 'report_meta';
 const REPORT_CONTENT_KEY = 'report_content';
@@ -1449,7 +1450,7 @@ export const App: React.FC = () => {
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <FileEdit className="h-3.5 w-3.5" />
+            <Icon icon={FileEdit} size="sm" />
             <span>Редактор и форма</span>
           </button>
           <button
@@ -1461,7 +1462,7 @@ export const App: React.FC = () => {
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <Eye className="h-3.5 w-3.5" />
+            <Icon icon={Eye} size="sm" />
             <span>Предпросмотр А4</span>
           </button>
         </div>
@@ -1484,7 +1485,7 @@ export const App: React.FC = () => {
             {/* Subject and work number. */}
             <div className="flex items-center gap-2 flex-1 min-w-0">
               <div className="flex items-center gap-1.5 flex-1 min-w-0 max-w-xs">
-                <BookOpen className="h-3.5 w-3.5 text-blue-600 shrink-0" />
+                <Icon icon={BookOpen} size="sm" className="text-blue-600 shrink-0" />
                 <select
                   value={activeSubjectId}
                   onChange={e => handleSwitchSubject(e.target.value)}
@@ -1512,7 +1513,7 @@ export const App: React.FC = () => {
                   className="p-1 text-blue-600 hover:bg-blue-50 rounded-md shrink-0 transition-colors"
                   title="Добавить новый шаблон дисциплины"
                 >
-                  <Plus className="h-3.5 w-3.5" />
+                  <Icon icon={Plus} size="sm" />
                 </button>
               </div>
 
@@ -1541,7 +1542,7 @@ export const App: React.FC = () => {
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                <FileEdit className="h-3.5 w-3.5" />
+                <Icon icon={FileEdit} size="sm" />
                 <span className="hidden sm:inline">Текст работы</span>
                 <span className="sm:hidden">Текст</span>
               </button>
@@ -1555,7 +1556,7 @@ export const App: React.FC = () => {
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                <Settings2 className="h-3.5 w-3.5" />
+                <Icon icon={Settings2} size="sm" />
                 <span className="hidden sm:inline">Титульник и профиль</span>
                 <span className="sm:hidden">Титульник</span>
               </button>

@@ -6,6 +6,7 @@ import {
   X, UploadCloud, Trash2, Plus, Image as ImageIcon, 
   CheckCircle2, AlertCircle
 } from 'lucide-react';
+import { Icon } from './Icon';
 
 interface MediaDrawerProps {
   isOpen: boolean;
@@ -149,7 +150,7 @@ export const MediaDrawer: React.FC<MediaDrawerProps> = ({
       <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-slate-50/80 shrink-0">
         <div className="flex items-center gap-2">
           <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-purple-600 text-white shadow-sm">
-            <ImageIcon className="h-4 w-4" />
+            <Icon icon={ImageIcon} size="lg" />
           </div>
           <div>
             <h3 className="text-xs font-bold text-slate-900">Иллюстрации и схемы</h3>
@@ -168,7 +169,7 @@ export const MediaDrawer: React.FC<MediaDrawerProps> = ({
           aria-label="Закрыть медиа"
           title="Закрыть шторку"
         >
-          <X className="h-4 w-4" />
+          <Icon icon={X} size="lg" />
         </button>
       </div>
 
@@ -191,7 +192,7 @@ export const MediaDrawer: React.FC<MediaDrawerProps> = ({
           onClick={() => fileInputRef.current?.click()}
           className={`w-full min-h-20 border-2 border-dashed rounded-lg p-3 flex flex-col items-center justify-center text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600 ${isDragging ? 'border-purple-600 bg-purple-50' : 'border-purple-200 bg-white hover:border-purple-400 hover:bg-purple-50/30'}`}
         >
-          <UploadCloud className="h-6 w-6 text-purple-600 mb-1" aria-hidden="true" />
+          <Icon icon={UploadCloud} size="xl" className="text-purple-600 mb-1" aria-hidden="true" />
           <span className="text-xs font-semibold text-slate-700">Добавить изображения</span>
         </button>
         {fileMessage && <p role="status" className="mt-2 break-words text-xs text-amber-800">{fileMessage}</p>}
@@ -209,7 +210,7 @@ export const MediaDrawer: React.FC<MediaDrawerProps> = ({
       <div className="flex-1 overflow-y-auto p-3 space-y-3 min-h-0">
         {images.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center p-4 text-slate-400">
-            <ImageIcon className="h-10 w-10 text-slate-300 stroke-[1.5] mb-2" />
+            <Icon icon={ImageIcon} size="xl" className="text-slate-300 stroke-[1.5] mb-2" />
             <span className="text-xs font-semibold text-slate-600">Нет прикрепленных файлов</span>
           </div>
         ) : (
@@ -242,7 +243,7 @@ export const MediaDrawer: React.FC<MediaDrawerProps> = ({
                       />
                     ) : (
                       <div className="h-full w-full flex items-center justify-center text-slate-400">
-                        <ImageIcon className="h-5 w-5" />
+                        <Icon icon={ImageIcon} size="md" />
                       </div>
                     )}
                   </div>
@@ -261,12 +262,12 @@ export const MediaDrawer: React.FC<MediaDrawerProps> = ({
                     <div className="mt-1 flex items-center gap-1">
                       {inserted ? (
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">
-                          <CheckCircle2 className="h-3 w-3" />
+                          <Icon icon={CheckCircle2} size="sm" />
                           В отчете
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-100/60 px-1.5 py-0.5 rounded">
-                          <AlertCircle className="h-3 w-3" />
+                          <Icon icon={AlertCircle} size="sm" />
                           Не вставлен
                         </span>
                       )}
@@ -280,7 +281,7 @@ export const MediaDrawer: React.FC<MediaDrawerProps> = ({
                     aria-label={`Удалить файл ${img.name}`}
                     title="Удалить файл"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Icon icon={Trash2} size="sm" />
                   </button>
                 </div>
 
@@ -299,7 +300,7 @@ export const MediaDrawer: React.FC<MediaDrawerProps> = ({
                     className="shrink-0 flex items-center gap-1 rounded-md bg-purple-600 hover:bg-purple-700 text-white px-2.5 py-1 text-[11px] font-bold transition-colors shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600"
                     title="Вставить в текст по ГОСТ"
                   >
-                    <Plus className="h-3 w-3" />
+                    <Icon icon={Plus} size="sm" />
                     <span>Вставить</span>
                   </button>
                 </div>
@@ -344,7 +345,7 @@ export const MediaDrawer: React.FC<MediaDrawerProps> = ({
             onClick={() => requestDeletion({ kind: 'all' })}
             className="inline-flex items-center gap-1 rounded-md px-2 py-1 font-semibold text-slate-600 hover:bg-red-50 hover:text-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
           >
-            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <Icon icon={Trash2} size="sm" aria-hidden="true" />
             Удалить все медиа
           </button>
         )}
@@ -371,7 +372,7 @@ export const MediaDrawer: React.FC<MediaDrawerProps> = ({
                 aria-label="Закрыть окно удаления"
                 className="rounded-md p-1 text-slate-500 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
               >
-                <X className="h-4 w-4" aria-hidden="true" />
+                <Icon icon={X} size="lg" aria-hidden="true" />
               </button>
             </div>
             <p id="delete-media-description" className="mt-2 text-xs leading-relaxed text-slate-600">

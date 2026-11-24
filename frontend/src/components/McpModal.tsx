@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { 
   X, Copy, Check, RefreshCw, Bot, MessageSquare
 } from 'lucide-react';
+import { Icon } from './Icon';
 
 interface McpModalProps {
   isOpen: boolean;
@@ -62,7 +63,7 @@ export const McpModal: React.FC<McpModalProps> = ({
         <div className="flex items-center justify-between border-b border-slate-200 px-4 sm:px-6 py-3 sm:py-4 bg-slate-50/80">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-600 text-white shadow-md shadow-purple-500/20">
-              <Bot className="h-5 w-5" />
+              <Icon icon={Bot} size="lg" />
             </div>
             <div className="min-w-0">
               <h2 className="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-1.5 sm:gap-2 truncate">
@@ -80,7 +81,7 @@ export const McpModal: React.FC<McpModalProps> = ({
             onClick={onClose}
             className="rounded-lg p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700 transition-colors"
           >
-            <X className="h-5 w-5" />
+            <Icon icon={X} size="lg" />
           </button>
         </div>
 
@@ -107,7 +108,7 @@ export const McpModal: React.FC<McpModalProps> = ({
               className="flex items-center gap-1 text-[11px] font-semibold text-slate-600 hover:text-slate-900 bg-white hover:bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-md transition-colors"
               title="Создать новую сессию"
             >
-              <RefreshCw className="h-3 w-3" />
+              <Icon icon={RefreshCw} size="md" />
               <span>Новый токен</span>
             </button>
           </div>
@@ -172,7 +173,7 @@ export const McpModal: React.FC<McpModalProps> = ({
                     onClick={() => copyToClipboard(agentSetupCommand, 'agent_cmd')}
                     className="shrink-0 flex items-center justify-center gap-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white px-3.5 py-2 font-bold text-xs transition-all shadow-sm active:scale-95"
                   >
-                    {copiedKey === 'agent_cmd' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                    {copiedKey === 'agent_cmd' ? <Icon icon={Check} size="sm" /> : <Icon icon={Copy} size="sm" />}
                     <span>{copiedKey === 'agent_cmd' ? 'Скопировано' : 'Скопировать'}</span>
                   </button>
                 </div>
@@ -200,7 +201,7 @@ export const McpModal: React.FC<McpModalProps> = ({
                     onClick={() => copyToClipboard(streamableHttpUrl, 'url')}
                     className="shrink-0 flex items-center justify-center gap-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 font-bold text-xs transition-all shadow-sm active:scale-95"
                   >
-                    {copiedKey === 'url' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                    {copiedKey === 'url' ? <Icon icon={Check} size="sm" /> : <Icon icon={Copy} size="sm" />}
                     <span>{copiedKey === 'url' ? 'Скопировано' : 'Скопировать URL'}</span>
                   </button>
                 </div>
@@ -241,7 +242,7 @@ export const McpModal: React.FC<McpModalProps> = ({
                     onClick={() => copyToClipboard(currentJsonConfig, 'json_cfg')}
                     className="absolute top-2.5 right-2.5 flex items-center gap-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 text-[10px] font-bold transition-all shadow"
                   >
-                    {copiedKey === 'json_cfg' ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                    {copiedKey === 'json_cfg' ? <Icon icon={Check} size="sm" /> : <Icon icon={Copy} size="sm" />}
                     <span>{copiedKey === 'json_cfg' ? 'Скопировано' : 'Копировать'}</span>
                   </button>
                 </div>
@@ -268,15 +269,15 @@ export const McpModal: React.FC<McpModalProps> = ({
               </span>
               <div className="space-y-1 text-[11px]">
                 <div className="rounded-lg bg-white/80 border border-emerald-200/80 px-3 py-1.5 text-slate-800 font-medium flex items-center gap-2">
-                  <MessageSquare className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                  <Icon icon={MessageSquare} size="sm" className="text-emerald-600 shrink-0" />
                   <span>«Сделай лабораторную работу №2 по сетям, вот скриншоты»</span>
                 </div>
                 <div className="rounded-lg bg-white/80 border border-emerald-200/80 px-3 py-1.5 text-slate-800 font-medium flex items-center gap-2">
-                  <MessageSquare className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                  <Icon icon={MessageSquare} size="sm" className="text-emerald-600 shrink-0" />
                   <span>«Напиши раздел "Ход работы" и оформи формулы расчетов»</span>
                 </div>
                 <div className="rounded-lg bg-white/80 border border-emerald-200/80 px-3 py-1.5 text-slate-800 font-medium flex items-center gap-2">
-                  <MessageSquare className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                  <Icon icon={MessageSquare} size="sm" className="text-emerald-600 shrink-0" />
                   <span>«Проверь оформление по ГОСТ и исправь замечания»</span>
                 </div>
               </div>

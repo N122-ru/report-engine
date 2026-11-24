@@ -3,6 +3,7 @@ import {
   Download, FileText, UploadCloud, Save, FolderOpen, 
   Bot, FileCheck2, ChevronDown, Plug, BookOpen, FilePlus2
 } from 'lucide-react';
+import { Icon } from './Icon';
 import { ReportMetadata } from '../types';
 
 interface HeaderProps {
@@ -68,7 +69,7 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Logo and title. */}
       <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
         <div className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-lg bg-blue-600 text-white shadow-sm shrink-0">
-          <FileCheck2 className="h-4 w-4 sm:h-5 sm:w-5" />
+          <Icon icon={FileCheck2} size="lg" />
         </div>
         <div className="min-w-0">
           <div className="flex items-center gap-1.5 sm:gap-2">
@@ -104,9 +105,9 @@ export const Header: React.FC<HeaderProps> = ({
             }`}
             title="Операции с файлами проекта и импортом отчёта"
           >
-            <FolderOpen className="h-3.5 w-3.5 text-slate-500" />
+            <Icon icon={FolderOpen} size="sm" className="text-slate-500" />
             <span className="hidden sm:inline">Файл</span>
-            <ChevronDown className={`h-3.5 w-3.5 text-slate-400 transition-transform ${isFileMenuOpen ? 'rotate-180' : ''}`} />
+            <Icon icon={ChevronDown} size="sm" className={`text-slate-400 transition-transform ${isFileMenuOpen ? 'rotate-180' : ''}`} />
           </button>
 
           {isFileMenuOpen && (
@@ -119,7 +120,7 @@ export const Header: React.FC<HeaderProps> = ({
                 }}
                 className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-slate-700 hover:bg-slate-100 transition-colors text-left font-semibold"
               >
-                <FilePlus2 className="h-4 w-4 text-blue-600" />
+                <Icon icon={FilePlus2} size="sm" className="text-blue-600" />
                 <span>Новый отчёт</span>
               </button>
               <button
@@ -130,12 +131,12 @@ export const Header: React.FC<HeaderProps> = ({
                 }}
                 className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-slate-700 hover:bg-slate-100 transition-colors text-left font-medium"
               >
-                <UploadCloud className="h-4 w-4 text-purple-600" />
+                <Icon icon={UploadCloud} size="sm" className="text-purple-600" />
                 <span>Импорт отчёта из DOCX</span>
               </button>
               <div className="my-1 border-t border-slate-100" />
               <label className="flex items-center gap-2 px-2.5 py-2 rounded-lg text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer font-medium">
-                <FolderOpen className="h-4 w-4 text-blue-600" />
+                <Icon icon={FolderOpen} size="sm" className="text-blue-600" />
                 <span>Открыть проект (.json)</span>
                 <input 
                   type="file" 
@@ -148,7 +149,7 @@ export const Header: React.FC<HeaderProps> = ({
                 />
               </label>
               <label className="flex items-center gap-2 px-2.5 py-2 rounded-lg text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer font-medium">
-                <UploadCloud className="h-4 w-4 text-purple-600" />
+                <Icon icon={UploadCloud} size="sm" className="text-purple-600" />
                 <span>Импортировать профиль (.json)</span>
                 <input
                   type="file"
@@ -168,7 +169,7 @@ export const Header: React.FC<HeaderProps> = ({
                 }}
                 className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-slate-700 hover:bg-slate-100 transition-colors text-left font-medium"
               >
-                <Save className="h-4 w-4 text-emerald-600" />
+                <Icon icon={Save} size="sm" className="text-emerald-600" />
                 <span>Сохранить проект (.json)</span>
               </button>
               <button
@@ -179,7 +180,7 @@ export const Header: React.FC<HeaderProps> = ({
                 }}
                 className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-slate-700 hover:bg-slate-100 transition-colors text-left font-medium"
               >
-                <Save className="h-4 w-4 text-purple-600" />
+                <Icon icon={Save} size="sm" className="text-purple-600" />
                 <span>Экспортировать профиль (.json)</span>
               </button>
             </div>
@@ -192,7 +193,7 @@ export const Header: React.FC<HeaderProps> = ({
           aria-label="Шпаргалка по отчёту"
           className="inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-lg border border-slate-300 bg-white px-1.5 sm:px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
         >
-          <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+          <Icon icon={BookOpen} size="sm" aria-hidden="true" />
           <span className="hidden min-[1280px]:inline">Шпаргалка</span>
         </button>
 
@@ -206,7 +207,7 @@ export const Header: React.FC<HeaderProps> = ({
             className="flex items-center gap-1 sm:gap-1.5 rounded-lg border border-purple-200 bg-purple-50 px-1.5 sm:px-2.5 py-1.5 text-xs font-semibold text-purple-700 hover:bg-purple-100 active:scale-95 transition-all shadow-none"
             title="Подключить ИИ-агента через MCP"
           >
-            <Plug className="h-3.5 w-3.5 text-purple-600" />
+            <Icon icon={Plug} size="sm" className="text-purple-600" />
             <span className="hidden sm:inline">ИИ-агент (MCP)</span>
             <span className="sm:hidden">MCP</span>
           </button>
@@ -217,7 +218,7 @@ export const Header: React.FC<HeaderProps> = ({
             className="flex items-center gap-1 sm:gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-1.5 sm:px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100 active:scale-95 transition-all shadow-none"
             title="Сгенерировать промпт и импортировать ответ ИИ"
           >
-            <Bot className="h-3.5 w-3.5 text-blue-600" />
+            <Icon icon={Bot} size="sm" className="text-blue-600" />
             <span className="hidden sm:inline">Промпт для ИИ</span>
             <span className="sm:hidden">ИИ</span>
           </button>
@@ -228,7 +229,7 @@ export const Header: React.FC<HeaderProps> = ({
             className="hidden md:flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors"
             title="Проверить внешний файл .docx по ГОСТ 7.32"
           >
-            <UploadCloud className="h-3.5 w-3.5 text-slate-500" />
+          <Icon icon={UploadCloud} size="sm" className="text-slate-500" />
             <span>Проверить .DOCX</span>
           </button>
         </div>
@@ -244,7 +245,7 @@ export const Header: React.FC<HeaderProps> = ({
             className="flex items-center gap-1 sm:gap-1.5 rounded-l-lg bg-blue-600 px-2 sm:px-3.5 py-1.5 text-xs font-bold text-white hover:bg-blue-700 active:scale-95 disabled:opacity-50 transition-all border-r border-blue-500"
             title="Сгенерировать и скачать полный отчет (.docx)"
           >
-            <Download className="h-3.5 w-3.5" />
+            <Icon icon={Download} size="sm" />
             <span>{isGenerating ? 'Сборка...' : <><span className="hidden sm:inline">Скачать </span>.DOCX</>}</span>
           </button>
 
@@ -255,7 +256,7 @@ export const Header: React.FC<HeaderProps> = ({
             className="rounded-r-lg bg-blue-600 px-1.5 sm:px-2 py-1.5 text-xs font-bold text-white hover:bg-blue-700 active:scale-95 disabled:opacity-50 transition-all self-stretch flex items-center justify-center"
             title="Другие форматы экспорта"
           >
-            <ChevronDown className={`h-3.5 w-3.5 transition-transform ${isExportMenuOpen ? 'rotate-180' : ''}`} />
+            <Icon icon={ChevronDown} size="sm" className={`transition-transform ${isExportMenuOpen ? 'rotate-180' : ''}`} />
           </button>
 
           {isExportMenuOpen && (
@@ -270,14 +271,14 @@ export const Header: React.FC<HeaderProps> = ({
                   disabled={isGenerating}
                   className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-100 transition-colors text-left font-medium"
                 >
-                  <FileText className="h-4 w-4 text-slate-600" />
+                  <Icon icon={FileText} size="sm" className="text-slate-600" />
                   <div>
                     <div className="font-semibold text-slate-800">Экспорт в PDF</div>
                   </div>
                 </button>
               ) : (
                 <div className="flex items-center gap-2.5 px-3 py-2 text-slate-400">
-                  <FileText className="h-4 w-4" />
+                  <Icon icon={FileText} size="sm" />
                   <div>
                     <div className="font-semibold">Экспорт в PDF недоступен</div>
                     <div className="text-[10px]">Откройте DOCX в Office или установите конвертер</div>
@@ -294,7 +295,7 @@ export const Header: React.FC<HeaderProps> = ({
                 disabled={isGenerating}
                 className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-100 transition-colors text-left font-medium border-t border-slate-100"
               >
-                <FileCheck2 className="h-4 w-4 text-blue-600" />
+                <Icon icon={FileCheck2} size="sm" className="text-blue-600" />
                 <div>
                   <div className="font-semibold text-slate-800">Только титульный лист</div>
                 </div>

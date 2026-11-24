@@ -5,6 +5,7 @@ import {
   GraduationCap, Users, Plus, Trash2, 
   Check, BookOpen, School, Settings2
 } from 'lucide-react';
+import { Icon } from './Icon';
 import { 
   getGlobalProfile, saveGlobalProfile, 
   getSubjectPresets, saveSubjectPresets, 
@@ -200,7 +201,7 @@ export const MetadataForm: React.FC<MetadataFormProps> = ({
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
             }`}
           >
-            <BookOpen className="h-3.5 w-3.5" />
+            <Icon icon={BookOpen} size="sm" />
             <span className="hidden sm:inline">Предмет и кафедра</span>
             <span className="sm:hidden">Предмет</span>
           </button>
@@ -214,7 +215,7 @@ export const MetadataForm: React.FC<MetadataFormProps> = ({
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
             }`}
           >
-            <School className="h-3.5 w-3.5" />
+            <Icon icon={School} size="sm" />
             <span className="hidden sm:inline">Вуз и ГОСТ</span>
             <span className="sm:hidden">Вуз</span>
           </button>
@@ -228,7 +229,7 @@ export const MetadataForm: React.FC<MetadataFormProps> = ({
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
             }`}
           >
-            <Settings2 className="h-3.5 w-3.5" />
+            <Icon icon={Settings2} size="sm" />
             <span className="hidden sm:inline">Реквизиты работы</span>
             <span className="sm:hidden">Работа</span>
           </button>
@@ -261,7 +262,7 @@ export const MetadataForm: React.FC<MetadataFormProps> = ({
                     className="shrink-0 flex items-center gap-1 bg-white hover:bg-red-50 text-red-600 border border-red-200 px-2.5 py-1.5 rounded-lg font-bold text-xs shadow-sm transition-all active:scale-95"
                     title="Удалить текущий шаблон дисциплины"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Icon icon={Trash2} size="sm" />
                     <span>Удалить шаблон</span>
                   </button>
                 )}
@@ -270,7 +271,7 @@ export const MetadataForm: React.FC<MetadataFormProps> = ({
                   onClick={handleSaveCurrentAsPreset}
                   className="shrink-0 flex items-center gap-1 bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg font-bold text-xs shadow-sm transition-all active:scale-95"
                 >
-                  <Check className="h-3.5 w-3.5" />
+                  <Icon icon={Check} size="sm" />
                   <span>Сохранить в шаблон</span>
                 </button>
               </div>
@@ -321,7 +322,7 @@ export const MetadataForm: React.FC<MetadataFormProps> = ({
             <div className="space-y-2 pt-2 border-t border-slate-100">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-slate-800 flex items-center gap-1.5">
-                  <GraduationCap className="h-4 w-4 text-blue-600" />
+                  <Icon icon={GraduationCap} size="md" className="text-blue-600" />
                   Преподаватель (проверяющий):
                 </span>
                 <button
@@ -329,7 +330,7 @@ export const MetadataForm: React.FC<MetadataFormProps> = ({
                   onClick={handleAddTeacher}
                   className="flex items-center gap-1 text-[11px] font-bold text-blue-600 hover:text-blue-800 bg-blue-50 px-2 py-0.5 rounded transition-all active:scale-95"
                 >
-                  <Plus className="h-3 w-3" />
+                  <Icon icon={Plus} size="sm" />
                   <span>Добавить</span>
                 </button>
               </div>
@@ -380,7 +381,7 @@ export const MetadataForm: React.FC<MetadataFormProps> = ({
                         className="p-1.5 text-slate-400 hover:text-red-600 rounded-md transition-colors shrink-0"
                         title="Удалить"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Icon icon={Trash2} size="md" />
                       </button>
                     )}
                   </div>
@@ -394,7 +395,7 @@ export const MetadataForm: React.FC<MetadataFormProps> = ({
               <div className="flex items-center justify-between">
                 <div>
                   <span className="font-bold text-slate-800 flex items-center gap-1.5">
-                    <Users className="h-4 w-4 text-purple-600" />
+                    <Icon icon={Users} size="md" className="text-purple-600" />
                     Студенты (авторы / бригада):
                   </span>
                   <p className="text-[10.5px] text-slate-500">
@@ -406,7 +407,7 @@ export const MetadataForm: React.FC<MetadataFormProps> = ({
                   onClick={handleAddStudent}
                   className="shrink-0 flex items-center gap-1 text-[11px] font-bold text-purple-600 hover:text-purple-800 bg-purple-50 px-2 py-1 rounded transition-all active:scale-95"
                 >
-                  <Plus className="h-3 w-3" />
+                  <Icon icon={Plus} size="sm" />
                   <span>Добавить студента</span>
                 </button>
               </div>
@@ -435,7 +436,7 @@ export const MetadataForm: React.FC<MetadataFormProps> = ({
                         className="p-1.5 text-slate-400 hover:text-red-600 rounded-md transition-colors shrink-0"
                         title="Удалить студента"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Icon icon={Trash2} size="md" />
                       </button>
                     )}
                   </div>
@@ -475,7 +476,7 @@ export const MetadataForm: React.FC<MetadataFormProps> = ({
                 onClick={handleSaveGlobalProfile}
                 className="shrink-0 flex items-center gap-1 bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-lg font-bold text-xs shadow-sm transition-all active:scale-95"
               >
-                <Check className="h-3.5 w-3.5" />
+                <Icon icon={Check} size="sm" />
                 <span>Сохранить в профиль</span>
               </button>
             </div>
@@ -542,7 +543,7 @@ export const MetadataForm: React.FC<MetadataFormProps> = ({
                           className="p-1.5 text-slate-400 hover:text-red-600 rounded-md transition-colors shrink-0"
                           title="Убрать свой логотип"
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Icon icon={Trash2} size="md" />
                         </button>
                       )}
                     </div>
@@ -565,7 +566,7 @@ export const MetadataForm: React.FC<MetadataFormProps> = ({
               {/* Default student. */}
               <div className="pt-2 border-t border-slate-100 space-y-2">
                 <span className="font-bold text-slate-800 flex items-center gap-1.5">
-                  <Users className="h-4 w-4 text-purple-600" />
+                  <Icon icon={Users} size="md" className="text-purple-600" />
                   Основной студент (автор по умолчанию):
                 </span>
                 <p className="text-[10.5px] text-slate-500">
@@ -713,7 +714,7 @@ export const MetadataForm: React.FC<MetadataFormProps> = ({
               <div className="flex items-center justify-between">
                 <div>
                   <span className="font-bold text-slate-800 flex items-center gap-1.5">
-                    <BookOpen className="h-4 w-4 text-emerald-600" />
+                    <Icon icon={BookOpen} size="md" className="text-emerald-600" />
                     Список использованных источников:
                   </span>
                   <p className="text-[10.5px] text-slate-500">
@@ -725,7 +726,7 @@ export const MetadataForm: React.FC<MetadataFormProps> = ({
                   onClick={handleAddRef}
                   className="shrink-0 flex items-center gap-1 text-[11px] font-bold text-emerald-600 hover:text-emerald-800 bg-emerald-50 px-2 py-1 rounded transition-all active:scale-95"
                 >
-                  <Plus className="h-3 w-3" />
+                  <Icon icon={Plus} size="sm" />
                   <span>Добавить источник</span>
                 </button>
               </div>
@@ -751,7 +752,7 @@ export const MetadataForm: React.FC<MetadataFormProps> = ({
                       className="p-1.5 text-slate-400 hover:text-red-600 rounded-md transition-colors shrink-0"
                       title="Удалить источник"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Icon icon={Trash2} size="md" />
                     </button>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

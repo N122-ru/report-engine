@@ -7,9 +7,9 @@ import {
 } from 'lucide-react';
 import { Icon } from './Icon';
 import { 
-  getGlobalProfile, saveGlobalProfile, 
+  saveGlobalProfile,
   getSubjectPresets, saveSubjectPresets, 
-  createNewSubjectPreset, normalizeLogoMode, SubjectPreset 
+  normalizeLogoMode, SubjectPreset
 } from '../services/profiles';
 
 interface MetadataFormProps {

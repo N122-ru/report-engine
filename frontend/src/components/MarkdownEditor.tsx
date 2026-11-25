@@ -219,7 +219,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             className="flex items-center gap-1 rounded bg-slate-200/80 px-2 py-1 font-semibold text-slate-700 hover:bg-slate-300 transition-colors"
             title="Вставить формулу LaTeX ($n = 8$, $2^8 - 2 = 254$)"
           >
-            <Icon icon={Sigma} size="sm" className="text-amber-600" />
+            <Icon icon={Sigma} size="sm" className="text-slate-600" />
             <span className="hidden sm:inline">Формула</span>
           </button>
 
@@ -229,7 +229,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             className="flex items-center gap-1 rounded bg-slate-200/80 px-2 py-1 font-semibold text-slate-700 hover:bg-slate-300 transition-colors"
             title="Вставить листинг программного кода"
           >
-            <Icon icon={FileCode} size="sm" className="text-blue-600" />
+            <Icon icon={FileCode} size="sm" className="text-slate-600" />
             <span className="hidden sm:inline">Листинг</span>
           </button>
 
@@ -239,7 +239,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             className="flex items-center gap-1 rounded bg-slate-200/80 px-2 py-1 font-semibold text-slate-700 hover:bg-slate-300 transition-colors"
             title="Конструктор таблицы по ГОСТ"
           >
-            <Icon icon={Table} size="sm" className="text-emerald-600" />
+            <Icon icon={Table} size="sm" className="text-slate-600" />
             <span className="hidden sm:inline">Таблица</span>
           </button>
 
@@ -248,15 +248,15 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             onClick={() => setIsMediaDrawerOpen(prev => !prev)}
             className={`flex items-center gap-1.5 rounded px-2.5 py-1 font-semibold text-xs transition-all ${
               isMediaDrawerOpen
-                ? 'bg-purple-600 text-white shadow-sm'
-                : 'bg-purple-50 text-purple-700 hover:bg-purple-100 border border-purple-200'
+                ? 'bg-blue-600 text-white shadow-sm'
+                : 'bg-slate-200/80 text-slate-700 hover:bg-slate-300 border border-slate-300'
             }`}
             title="Открыть шторку скриншотов и иллюстраций"
           >
             <Icon icon={ImageIcon} size="sm" />
             <span>Медиа</span>
             <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
-              isMediaDrawerOpen ? 'bg-white/25 text-white' : 'bg-purple-200/80 text-purple-900'
+              isMediaDrawerOpen ? 'bg-white/25 text-white' : 'bg-slate-300/80 text-slate-800'
             }`}>
               {images.length}
             </span>

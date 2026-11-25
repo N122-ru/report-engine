@@ -204,10 +204,10 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={onOpenMcpModal}
-            className="flex items-center gap-1 sm:gap-1.5 rounded-lg border border-purple-200 bg-purple-50 px-1.5 sm:px-2.5 py-1.5 text-xs font-semibold text-purple-700 hover:bg-purple-100 active:scale-95 transition-all shadow-none"
+            className="flex items-center gap-1 sm:gap-1.5 rounded-lg border border-slate-300 bg-white px-1.5 sm:px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 active:scale-95 transition-all shadow-none"
             title="Подключить ИИ-агента через MCP"
           >
-            <Icon icon={Plug} size="sm" className="text-purple-600" />
+            <Icon icon={Plug} size="sm" className="text-slate-500" />
             <span className="hidden sm:inline">ИИ-агент (MCP)</span>
             <span className="sm:hidden">MCP</span>
           </button>
@@ -215,10 +215,10 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={onOpenAiModal}
-            className="flex items-center gap-1 sm:gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-1.5 sm:px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100 active:scale-95 transition-all shadow-none"
+            className="flex items-center gap-1 sm:gap-1.5 rounded-lg border border-slate-300 bg-white px-1.5 sm:px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 active:scale-95 transition-all shadow-none"
             title="Сгенерировать промпт и импортировать ответ ИИ"
           >
-            <Icon icon={Bot} size="sm" className="text-blue-600" />
+            <Icon icon={Bot} size="sm" className="text-slate-500" />
             <span className="hidden sm:inline">Промпт для ИИ</span>
             <span className="sm:hidden">ИИ</span>
           </button>

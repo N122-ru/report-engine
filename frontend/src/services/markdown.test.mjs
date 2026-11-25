@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { extractMarkdownImageSources, parseReportInline } from './markdown.ts';
+import { extractMarkdownImageSources, normalizeLineEndings, parseReportInline } from './markdown.ts';
 
 const plainText = source => parseReportInline(source).map(part => part.text).join('');
+
+test('normalizes CRLF and lone CR line endings', () => {
+  assert.equal(normalizeLineEndings('Первая\r\nВторая\rТретья'), 'Первая\nВторая\nТретья');
+});
 
 test('literal asterisks, apostrophes, double quotes and backslash-n survive matching code delimiters', () => {
   const literal = 'print(`"value"`) ** * \'word\' \\n';

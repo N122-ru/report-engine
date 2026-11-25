@@ -15,6 +15,9 @@ export interface MarkdownImageSource {
 
 const markdown = new MarkdownIt('commonmark', { html: false, typographer: false });
 
+/** Convert CRLF and lone CR separators to LF for stable report state and patches. */
+export const normalizeLineEndings = (source: string): string => source.replace(/\r\n?/g, '\n');
+
 // Math is opaque to CommonMark: underscores and backslashes belong to LaTeX.
 markdown.inline.ruler.before('escape', 'report_math', (state, silent) => {
   if (state.src[state.pos] !== '$') return false;

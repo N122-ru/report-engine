@@ -24,6 +24,7 @@ from .sessions import (
     SessionData,
     MAX_IMAGE_SIZE,
     MAX_IMAGES_COUNT,
+    normalize_line_endings,
     validate_session_metadata,
 )
 from .security import MAX_MARKDOWN_SIZE, check_rate_limit, validate_markdown_size
@@ -132,6 +133,7 @@ def _apply_content_patches(content: str, patches: Any) -> str:
     result = content
     for start, delete_count, insert in reversed(ordered):
         result = result[:start] + insert + result[start + delete_count:]
+    result = normalize_line_endings(result)
     try:
         validate_markdown_size(result)
     except ValueError as exc:
@@ -1785,13 +1787,13 @@ async def _sync_session_locked(token: str, payload: dict, session: SessionData):
     elif has_content:
         if not isinstance(payload["content"], str):
             raise HTTPException(status_code=422, detail="content должен быть строкой")
-        next_content = payload["content"]
+        next_content = normalize_line_endings(payload["content"])
         try:
             validate_markdown_size(next_content)
         except ValueError as exc:
             raise HTTPException(status_code=413, detail=str(exc)) from exc
         expected = payload.get("expected_revision")
-        if expected is not None and expected != session.revision and payload["content"] != session.content:
+        if expected is not None and expected != session.revision and next_content != session.content:
             return Response(
                 content=json.dumps({"status": "conflict", "conflict_type": "content",
                                     "content": session.content, **_session_snapshot(session),

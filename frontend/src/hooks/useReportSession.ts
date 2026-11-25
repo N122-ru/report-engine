@@ -16,6 +16,7 @@ import {
   type ContentPatch,
 } from '../services/session';
 import { clearStoredImages, deleteStoredImageByName, getStoredImages, saveStoredImage } from '../services/imageStore';
+import { normalizeLineEndings } from '../services/markdown';
 
 const REPORT_META_KEY = 'report_meta';
 const REPORT_CONTENT_KEY = 'report_content';
@@ -190,19 +191,20 @@ export const useReportSession = ({
         sessionGenerationRef.current += 1;
         activeTokenRef.current = sess.token;
         imageRevisionRef.current = sess.image_revision;
+        const remoteContent = normalizeLineEndings(sess.content);
         const restoredMeta = { ...defaultMeta, ...(sess.meta || {}) };
         acknowledgedRef.current = {
-          content: sess.content, revision: sess.revision,
+          content: remoteContent, revision: sess.revision,
           meta: serializeMetadata(restoredMeta), metaRevision: sess.meta_revision,
         };
         setSessionToken(sess.token);
 
         // Do not guess which of two distinct nonempty versions is newer.
-        if (sess.content && contentRef.current && sess.content !== contentRef.current) {
-          showRemoteConflict({ content: { content: sess.content, revision: sess.revision } });
-        } else if (sess.content && !contentRef.current) {
-          contentRef.current = sess.content;
-          setContent(sess.content);
+        if (remoteContent && contentRef.current && remoteContent !== contentRef.current) {
+          showRemoteConflict({ content: { content: remoteContent, revision: sess.revision } });
+        } else if (remoteContent && !contentRef.current) {
+          contentRef.current = remoteContent;
+          setContent(remoteContent);
         }
         if (Object.keys(sess.meta || {}).length > 0) {
           if (hadStoredMetaRef.current && serializeMetadata(restoredMeta) !== serializeMetadata(metaRef.current)) {
@@ -234,19 +236,20 @@ export const useReportSession = ({
     const base = acknowledgedRef.current;
     if (!base) return;
 
+    const remoteContent = normalizeLineEndings(sess.content);
     const localContent = contentRef.current;
     const localContentDirty = localContent !== base.content;
-    if (sess.content === localContent) {
-      acknowledgedRef.current = { ...base, content: sess.content, revision: sess.revision };
-    } else if (sess.content === base.content) {
+    if (remoteContent === localContent) {
+      acknowledgedRef.current = { ...base, content: remoteContent, revision: sess.revision };
+    } else if (remoteContent === base.content) {
       // The server still has the acknowledged version. Keep the local offline draft.
       acknowledgedRef.current = { ...base, revision: sess.revision };
     } else if (localContentDirty) {
-      showRemoteConflict({ content: { content: sess.content, revision: sess.revision } });
+      showRemoteConflict({ content: { content: remoteContent, revision: sess.revision } });
     } else {
-      acknowledgedRef.current = { ...base, content: sess.content, revision: sess.revision };
-      contentRef.current = sess.content;
-      setContent(sess.content);
+      acknowledgedRef.current = { ...base, content: remoteContent, revision: sess.revision };
+      contentRef.current = remoteContent;
+      setContent(remoteContent);
     }
 
     const remoteMeta = { ...defaultMeta, ...(sess.meta || {}) };
@@ -336,11 +339,11 @@ export const useReportSession = ({
       }
       if (evt.type === 'content_updated' && evt.revision) {
         const base = acknowledgedRef.current;
-        let remoteContent: string | null = typeof evt.content === 'string' ? evt.content : null;
+        let remoteContent: string | null = typeof evt.content === 'string' ? normalizeLineEndings(evt.content) : null;
         if (remoteContent === null && evt.content_patches && evt.content_base_revision
           && base?.revision === evt.content_base_revision) {
           try {
-            remoteContent = applyContentPatches(base.content, evt.content_patches);
+            remoteContent = normalizeLineEndings(applyContentPatches(base.content, evt.content_patches));
           } catch {
             remoteContent = null;
           }
@@ -485,7 +488,7 @@ export const useReportSession = ({
       sessionGenerationRef.current += 1;
       activeTokenRef.current = sess.token;
       imageRevisionRef.current = sess.image_revision;
-      acknowledgedRef.current = { content: sess.content, revision: sess.revision,
+      acknowledgedRef.current = { content: normalizeLineEndings(sess.content), revision: sess.revision,
         meta: serializeMetadata(sess.meta || {}), metaRevision: sess.meta_revision };
       conflictRef.current = null;
       setSyncConflict(null);
@@ -521,7 +524,7 @@ export const useReportSession = ({
       sessionGenerationRef.current += 1;
       imageRevisionRef.current = state.image_revision;
       acknowledgedRef.current = {
-        content: state.content,
+        content: normalizeLineEndings(state.content),
         revision: state.revision,
         meta: serializeMetadata(nextMeta),
         metaRevision: state.meta_revision,
@@ -531,10 +534,10 @@ export const useReportSession = ({
       setSyncError(false);
       setFailedImageUploads([]);
       setLocalImageError(null);
-      contentRef.current = state.content;
+      contentRef.current = normalizeLineEndings(state.content);
       metaRef.current = nextMeta;
       imagesRef.current = [];
-      setContent(state.content);
+      setContent(normalizeLineEndings(state.content));
       setMeta(nextMeta);
       setImages([]);
       try {
@@ -553,11 +556,12 @@ export const useReportSession = ({
     const remote = conflictRef.current?.content;
     const base = acknowledgedRef.current;
     if (!remote || !base) return;
-    acknowledgedRef.current = { ...base, content: remote.content, revision: remote.revision };
+    const remoteContent = normalizeLineEndings(remote.content);
+    acknowledgedRef.current = { ...base, content: remoteContent, revision: remote.revision };
     if (!keepLocal) {
       try { localStorage.setItem(`${REPORT_CONTENT_KEY}_before_conflict`, contentRef.current); } catch {}
-      contentRef.current = remote.content;
-      setContent(remote.content);
+      contentRef.current = remoteContent;
+      setContent(remoteContent);
     }
     const next = { ...conflictRef.current };
     delete next.content;

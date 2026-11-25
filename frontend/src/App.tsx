@@ -16,6 +16,7 @@ import {
   type SessionInitResponse,
 } from './services/session';
 import { recoverSessionImages } from './services/imageRecovery';
+import { normalizeLineEndings } from './services/markdown';
 import { canonicalImageName, deleteStoredImage, deleteStoredImageFile, getStoredImages, saveStoredImage } from './services/imageStore';
 import { 
   getGlobalProfile, 
@@ -118,7 +119,7 @@ export const App: React.FC = () => {
   });
 
   const [content, setContent] = useState<string>(() => {
-    return readStoredValue(REPORT_CONTENT_KEY) || '';
+    return normalizeLineEndings(readStoredValue(REPORT_CONTENT_KEY) || '');
   });
 
   const [images, setImages] = useState<File[]>([]);

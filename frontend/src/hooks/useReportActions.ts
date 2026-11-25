@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import type * as React from 'react';
 import { ReportMetadata } from '../types';
-import { extractMarkdownImageSources } from '../services/markdown';
+import { extractMarkdownImageSources, normalizeLineEndings } from '../services/markdown';
 import { isExternalImageRef, resolveImageName } from '../services/imageRefs';
 import { autofixMarkdown, generateDocument, importDocx } from '../services/api';
 import { getSessionImages, serializeMetadata } from '../services/session';
@@ -262,7 +262,7 @@ export const useReportActions = ({
   const handleAutofix = async () => {
     try {
       const res = await autofixMarkdown(content);
-      setContent(res.fixed_content);
+      setContent(normalizeLineEndings(res.fixed_content));
       showToast(`Применено исправлений: ${res.fixes_applied.length}`);
     } catch {
       showToast('Ошибка при автоисправлении');
@@ -395,7 +395,7 @@ export const useReportActions = ({
             }
             handleImagesChange(importedImages);
           }
-          setContent(parsed.content);
+          setContent(normalizeLineEndings(parsed.content));
           showToast('Проект загружен');
         } catch {
           showToast('Неверный формат JSON файла');
@@ -407,7 +407,8 @@ export const useReportActions = ({
   };
 
   const handleApplyAiImport = (cleanedMarkdown: string, extractedTheme?: string, mode: 'replace' | 'append' = 'replace') => {
-    setContent(prev => mode === 'append' ? (prev ? prev + '\n\n' + cleanedMarkdown : cleanedMarkdown) : cleanedMarkdown);
+    const normalizedMarkdown = normalizeLineEndings(cleanedMarkdown);
+    setContent(prev => mode === 'append' ? (prev ? prev + '\n\n' + normalizedMarkdown : normalizedMarkdown) : normalizedMarkdown);
     if (extractedTheme) setMeta(prev => ({ ...prev, work_theme: extractedTheme }));
     showToast('Ответ ИИ импортирован');
   };
@@ -416,10 +417,11 @@ export const useReportActions = ({
     const token = activeTokenRef.current || sessionToken;
     if (!token) throw new Error('Сессия не инициализирована');
     const result = await importDocx(token, file, skipTitlePage);
-    const previousContent = contentRef.current;
-    const nextContent = mode === 'append' && previousContent.trim() && result.markdown.trim()
-      ? `${previousContent.trimEnd()}\n\n${result.markdown.trim()}`
-      : mode === 'append' ? (previousContent || result.markdown) : result.markdown;
+    const previousContent = normalizeLineEndings(contentRef.current);
+    const importedMarkdown = normalizeLineEndings(result.markdown);
+    const nextContent = mode === 'append' && previousContent.trim() && importedMarkdown.trim()
+      ? `${previousContent.trimEnd()}\n\n${importedMarkdown.trim()}`
+      : mode === 'append' ? (previousContent || importedMarkdown) : importedMarkdown;
     const headingSignature = (value: string): string[] => value.split('\n')
       .map(line => line.match(/^(#{1,6})\s+(.+?)\s*$/))
       .filter((match): match is RegExpMatchArray => match !== null)

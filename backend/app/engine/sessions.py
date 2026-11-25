@@ -32,6 +32,11 @@ from ..models.report import ReportMetadata
 MAX_INACTIVE_HOURS = 48
 
 
+def normalize_line_endings(content: str) -> str:
+    """Convert CRLF and lone CR separators to LF for stable report revisions."""
+    return content.replace("\r\n", "\n").replace("\r", "\n")
+
+
 def validate_session_metadata(meta: dict) -> dict:
     """Validate browser metadata before it enters a live session."""
     if not isinstance(meta, dict):
@@ -302,6 +307,7 @@ class SessionManager:
         section_name: Optional[str] = None,
         client_id: Optional[str] = None,
     ) -> SessionData:
+        content = normalize_line_endings(content)
         validate_markdown_size(content)
         session = self.get_or_create(token)
         if content == session.content:

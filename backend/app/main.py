@@ -34,6 +34,7 @@ from .engine.security import (
 )
 from .engine.image_input import validate_image_data
 from .engine.local_files import local_files_enabled
+from .engine.sessions import normalize_line_endings
 
 from .engine.mcp_router import router as mcp_router
 
@@ -231,6 +232,10 @@ async def autofix_markdown(request: Request, content: str = Form(...)):
     """
     await check_rate_limit(request, max_requests=45, window_seconds=60)
 
+    normalized_content = normalize_line_endings(content)
+    eol_changed = normalized_content != content
+    content = normalized_content
+
     if len(content.encode("utf-8")) > MAX_AUTOFIX_SIZE:
         raise HTTPException(status_code=413, detail="Размер текста для автоисправления превышает допустимый лимит (500 КБ)")
 
@@ -250,7 +255,7 @@ async def autofix_markdown(request: Request, content: str = Form(...)):
             return True
         return False
 
-    fixes = []
+    fixes = ["Унифицированы переводы строк"] if eol_changed else []
 
     # Deduplicate figure captions outside fenced code in a preliminary pass.
     def _dedup_captions_in_content(raw_text: str) -> str:

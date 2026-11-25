@@ -38,6 +38,7 @@ Own the FastAPI application that validates reports, generates DOCX/PDF files, se
 - `app/engine/docx_import.py` owns the bounded, in-memory DOCX-to-Markdown parser, title hints, and embedded-media extraction; unsupported OMML conversion remains an explicit warning rather than invented LaTeX.
 - `/api/import/docx` authenticates an existing session before reading the upload, does not apply parsed Markdown or metadata, and attaches extracted images only after the full document has been parsed.
 - Live and headless `import_docx` accept one bounded base64 or local-file source according to transport policy, require current revisions, and apply Markdown, media, and optional title hints atomically with operation replay protection.
+- Live session report content is normalized to LF line endings at every server write boundary, including content-patch application.
 
 ## Work Guidance
 

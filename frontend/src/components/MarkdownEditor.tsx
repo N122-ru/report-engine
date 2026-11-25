@@ -268,7 +268,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             className="flex items-center gap-1 rounded bg-slate-200/80 px-2 py-1 font-semibold text-slate-700 hover:bg-slate-300 transition-colors"
             title="Вставить раздел 'Список использованных источников' по ГОСТ"
           >
-            <Icon icon={BookOpen} size="sm" className="text-indigo-600" />
+            <Icon icon={BookOpen} size="sm" className="text-slate-600" />
             <span className="hidden sm:inline">Источники</span>
           </button>
 
@@ -293,10 +293,10 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             type="button"
             onClick={handleAutofix}
             disabled={isFixing}
-            className="flex items-center gap-1 rounded bg-emerald-50 border border-emerald-300 px-2.5 py-1 font-bold text-emerald-800 hover:bg-emerald-100 active:scale-95 transition-all disabled:opacity-50"
+            className="flex items-center gap-1 rounded bg-slate-200/80 border border-slate-300 px-2.5 py-1 font-bold text-slate-700 hover:bg-slate-300 active:scale-95 transition-all disabled:opacity-50"
             title="Автоматически убрать точки в заголовках, исправить тире в подписях и неразрывные пробелы по ГОСТ"
           >
-            <Icon icon={Wand2} size="sm" className="text-emerald-600" />
+            <Icon icon={Wand2} size="sm" className="text-slate-600" />
             <span className="hidden sm:inline">Автоисправление</span>
             <span className="sm:hidden">Авто</span>
           </button>

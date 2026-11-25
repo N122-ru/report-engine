@@ -142,8 +142,8 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
   return (
     <div className="flex flex-col rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden h-full flex-1 min-h-0">
       {/* Toolbar. */}
-      <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50/90 px-2 sm:px-3 py-1.5 text-xs gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar shrink-0">
-        <div className="flex items-center gap-1 shrink-0">
+      <div className="flex items-center border-b border-slate-200 bg-slate-50/90 px-2 sm:px-3 py-1.5 text-xs shrink-0">
+        <div className="flex min-w-0 w-full flex-wrap items-center gap-1 sm:gap-1.5">
           {/* Text formatting. */}
           <button
             type="button"

@@ -4,6 +4,7 @@ import { useReportActions } from './hooks/useReportActions';
 import { useReportSession } from './hooks/useReportSession';
 import { AppModals } from './components/AppModals';
 import { AppWorkspace } from './components/AppWorkspace';
+import { RequisitesWizard } from './components/RequisitesWizard';
 import { ReportMetadata } from './types';
 import { EditorSelection } from './services/editorInsertion';
 import { getRuntimeCapabilities, getVersionInfo, type VersionInfo } from './services/api';
@@ -434,7 +435,7 @@ export const App: React.FC = () => {
     toastTimerRef.current = setTimeout(() => setToastMessage(null), 3500);
   };
 
-  const { queueSessionSync, initializeBrowserSession, handleResetSessionToken, handleNewReport, resolveContentConflict, resolveMetaConflict } = useReportSession({
+  const { queueSessionSync, initializeBrowserSession, handleResetSessionToken, handleNewReport, resolveContentConflict, resolveMetaConflict, isSessionReady } = useReportSession({
     defaultMeta: DEFAULT_META,
     content,
     meta,
@@ -618,6 +619,17 @@ export const App: React.FC = () => {
         onHeadingAlignmentChange={handleHeadingAlignmentChange}
         onPageNumberingChange={handlePageNumberingChange}
         onPageBreakBeforeH1Change={handlePageBreakBeforeH1Change}
+      />
+
+      <RequisitesWizard
+        content={content}
+        meta={meta}
+        sessionReady={isSessionReady}
+        onSave={nextMeta => setMeta(nextMeta)}
+        onOpenMetadata={() => {
+          setMobileTab('editor');
+          setLeftView('settings');
+        }}
       />
 
       <AppModals

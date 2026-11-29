@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import type * as React from 'react';
 import { ReportMetadata } from '../types';
 import {
@@ -68,8 +68,6 @@ export const useReportSession = ({
   setSyncConflict, setSyncError, setFailedImageUploads, setLocalImageError, setContent, setMeta,
   setImages, queueMediaOperation, restoreSessionImages, showToast,
 }: ReportSessionOptions) => {
-  const [isSessionReady, setIsSessionReady] = useState(false);
-
   const showRemoteConflict = (remote: SessionConflict) => {
     const next = { ...conflictRef.current, ...remote };
     conflictRef.current = next;
@@ -226,7 +224,6 @@ export const useReportSession = ({
         setLocalImageError('Сервер недоступен. Локальные изображения остаются в браузере.');
       }).finally(() => {
         initSessionPromiseRef.current = null;
-        setIsSessionReady(true);
       });
     initSessionPromiseRef.current = pending;
     return pending;
@@ -589,5 +586,5 @@ export const useReportSession = ({
   };
 
 
-  return { queueSessionSync, initializeBrowserSession, handleResetSessionToken, handleNewReport, resolveContentConflict, resolveMetaConflict, isSessionReady };
+  return { queueSessionSync, initializeBrowserSession, handleResetSessionToken, handleNewReport, resolveContentConflict, resolveMetaConflict };
 };

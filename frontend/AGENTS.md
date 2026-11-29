@@ -24,7 +24,6 @@ Own the React and TypeScript single-page application, its browser-side services,
 - Keep editor state, browser storage, image synchronization, revision handling, and conflict resolution behavior explicit and lossless.
 - Keep `report-engine-profile` JSON serialization versioned and validate profile imports before adding templates or changing requisites.
 - Profile imports must retain the existing session `meta_revision` conflict path and must not silently overwrite remote metadata.
-- `RequisitesWizard` is limited to first-run empty reports, persists dismissal in localStorage, and writes through the existing metadata setter; `MetadataForm` behavior remains unchanged.
 - Treat PDF availability as a server-reported optional capability and keep DOCX export available when it is absent.
 - The DOCX import control lives in its own modal opened from the file menu; it offers replace/append modes, title-page skipping, an explicit title-metadata hint checkbox, and restores imported session media through the existing hash-checked recovery path.
 - Report state restored or received from programmatic imports and session synchronization uses LF-only line endings so content patches remain stable.

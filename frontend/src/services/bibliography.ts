@@ -30,12 +30,12 @@ const join = (parts: string[]): string => {
   const chunks = parts.map(p => (p || '').trim()).filter(Boolean);
   if (chunks.length === 0) return 'Источник';
   let text = chunks[0];
-  for (const chunk of chunks.slice(1)) text += ` – ${chunk}`;
+  for (const chunk of chunks.slice(1)) text += `\u00a0— ${chunk}`;
   return text.replace(/\.{2,}/g, '.');
 };
 
 export function formatReference(ref: ReferenceItem): string {
-  return applyTypographyRules(composeReference(ref));
+  return applyTypographyRules(composeReference(ref), true);
 }
 
 function composeReference(ref: ReferenceItem): string {
@@ -60,11 +60,11 @@ function composeReference(ref: ReferenceItem): string {
     const h = title || 'Электронный ресурс';
     let text = `${h} : [Электронный ресурс].`;
     if (url) {
-      text += ` – URL: ${url}`;
+      text += `\u00a0— URL: ${url}`;
       if (details) text += ` (дата обращения: ${details})`;
       text += '.';
     } else if (details) {
-      text += ` – ${details}.`;
+      text += `\u00a0— ${details}.`;
     }
     return text.replace(/\.{2,}/g, '.');
   }

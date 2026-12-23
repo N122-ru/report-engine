@@ -19,7 +19,7 @@ Own the FastAPI application that validates reports, generates DOCX/PDF files, se
 - User-facing API messages and generated report text remain Russian; implementation details, comments, tests, and developer documentation remain English.
 - Keep the backend and frontend implementations aligned where the same formatter or validation behavior is mirrored.
 - Validate the shared `report-engine-profile` format at the MCP boundary and apply it atomically under the current metadata revision.
-- Treat PDF as a runtime capability; DOCX generation must not depend on an office converter.
+- Treat PDF as a runtime capability; DOCX generation must not depend on an office converter. PDF conversion wraps generated image/caption pairs with enabled keep-next in unsplittable rows in a temporary document; the exported DOCX remains unchanged.
 - `app/engine/image_input.py` owns shared image limits, encoded-input bounds, and magic-byte validation. HTTP, sessions, and headless re-export the size/count constants; every image ingress validates supported signatures, and local MCP image paths use bounded reads with exactly one of `base64_data` or `file_path`.
 - `SessionData.mcp_write_lock` serializes every live text, metadata, and image mutation from both MCP and browser HTTP routes; revision checks and the corresponding state write stay inside that lock.
 - `security.validate_markdown_size` is the shared 500 KiB guard for live session text. Session writes reject oversized content even when they do not enter through the main document-generation route.
@@ -39,6 +39,7 @@ Own the FastAPI application that validates reports, generates DOCX/PDF files, se
 - `/api/import/docx` authenticates an existing session before reading the upload, does not apply parsed Markdown or metadata, and attaches extracted images only after the full document has been parsed.
 - Live and headless `import_docx` accept one bounded base64 or local-file source according to transport policy, require current revisions, and apply Markdown, media, and optional title hints atomically with operation replay protection.
 - Live session report content is normalized to LF line endings at every server write boundary, including content-patch application.
+- `/api/review/dashes` is a read-only punctuation review; its UTF-16 source ranges and bounded contexts share the backend detector used by agent lint and review. Export preserves authored dash choices, while explicitly invoked autofix remains a separate operation.
 
 ## Work Guidance
 

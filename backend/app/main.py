@@ -20,7 +20,8 @@ from .models.linter import LinterResult
 from .engine.generator import build_docx_report
 from .engine.linter import lint_docx_document
 from .engine.pdf_converter import convert_docx_to_pdf, pdf_export_status
-from .engine.typography import apply_typography_outside_code
+from .engine.typography import apply_typography_outside_code, find_dash_suggestions, inline_code_spans
+from pydantic import BaseModel
 from .engine.update_checker import get_update_info
 from .version import APP_VERSION
 from .engine.security import (
@@ -223,6 +224,21 @@ async def verify_docx(request: Request, file: UploadFile = File(...)):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Ошибка проверки документа: {str(e)}")
 
+class DashReviewRequest(BaseModel):
+    """Source text for a read-only dash review."""
+
+    content: str
+
+
+@app.post("/api/review/dashes")
+async def review_dashes(request: Request, body: DashReviewRequest):
+    """Return source-positioned dash suggestions without changing the report."""
+    await check_rate_limit(request, max_requests=45, window_seconds=60)
+    if len(body.content.encode("utf-8")) > MAX_AUTOFIX_SIZE:
+        raise HTTPException(status_code=413, detail="Размер текста для проверки превышает допустимый лимит (500 КБ)")
+    return {"offset_encoding": "utf-16", "suggestions": find_dash_suggestions(body.content)}
+
+
 @app.post("/api/autofix")
 async def autofix_markdown(request: Request, content: str = Form(...)):
     """Normalize Markdown typography without changing fenced code.
@@ -259,10 +275,10 @@ async def autofix_markdown(request: Request, content: str = Form(...)):
 
     # Deduplicate figure captions outside fenced code in a preliminary pass.
     def _dedup_captions_in_content(raw_text: str) -> str:
-        code_chunks = re.split(r"(```[\s\S]*?```)", raw_text)
+        code_chunks = re.split(r"(^[ \t]{0,3}(?:`{3,}|~{3,})[^\n]*\n[\s\S]*?^[ \t]{0,3}(?:`{3,}|~{3,})[ \t]*(?:\n|$))", raw_text, flags=re.MULTILINE)
         out_chunks = []
         for chunk in code_chunks:
-            if chunk.startswith("```"):
+            if re.match(r"^[ \t]{0,3}(?:`{3,}|~{3,})", chunk):
                 out_chunks.append(chunk)
                 continue
 
@@ -308,9 +324,13 @@ async def autofix_markdown(request: Request, content: str = Form(...)):
 
             # Remove AI search markers and footnotes such as [cite: 4] and [^1^].
             pat_cite = re.compile(r'\[cite:\s*[^\]]+\]|\[citation:\s*[^\]]+\]|【\d+(?::\d+)?†source】|\[\^\d+\^\]', flags=re.IGNORECASE)
-            if pat_cite.search(chunk):
+            code_spans = inline_code_spans(chunk)
+            removable = [match for match in pat_cite.finditer(chunk)
+                         if not any(start < match.end() and match.start() < end for start, end in code_spans)]
+            if removable:
                 fixes.append("Удалены мусорные поисковые маркеры и сноски ИИ ([cite: ...])")
-                chunk = pat_cite.sub("", chunk)
+                for match in reversed(removable):
+                    chunk = chunk[:match.start()] + chunk[match.end():]
                 chunk = re.sub(r'[ \t]+([.,;:!?])', r'\1', chunk)
 
             # Separate colon-ended lines from code literals to avoid justification gaps.
@@ -320,16 +340,10 @@ async def autofix_markdown(request: Request, content: str = Form(...)):
                 return f"{m.group(1)}\n\n{m.group(2)}\n"
             chunk = pat_colon.sub(_sub_colon, chunk)
 
-            # Convert standalone assignment headings into aim-section prose.
-            pat_task = re.compile(r'^#+\s*(?:Задание на работу|Задание|Задачи (?:лабораторной|практической|курсовой)?\s*работы|Задачи работы)\s*$', flags=re.MULTILINE | re.IGNORECASE)
-            if pat_task.search(chunk):
-                fixes.append("Раздел «Задание» преобразован в связные задачи в разделе цели работы (ГОСТ 7.32)")
-                chunk = pat_task.sub("Для достижения цели поставлены задачи:", chunk)
-
-            # Simplify verbose interface-state phrasing.
-            if re.search(r'находится в активном состоянии', chunk, flags=re.IGNORECASE):
-                chunk = re.sub(r'находится в активном состоянии и обеспечивает', 'активен, обеспечивает', chunk, flags=re.IGNORECASE)
-                chunk = re.sub(r'находится в активном состоянии', 'активен', chunk, flags=re.IGNORECASE)
+            # Only simplify the established adapter-label form, whose subject is explicit.
+            adapter_status = re.compile(r'(?im)^(\s*-\s*Адаптер\s+«[^»\n]+»:\s*)находится в активном состоянии и обеспечивает')
+            if adapter_status.search(chunk):
+                chunk = adapter_status.sub(r'\1активен, обеспечивает', chunk)
                 fixes.append("Упрощены формулировки состояния интерфейсов («находится в активном состоянии» -> «активен»)")
 
             out_chunks.append(chunk)
@@ -339,18 +353,32 @@ async def autofix_markdown(request: Request, content: str = Form(...)):
     lines = content.split("\n")
     fixed_lines = []
     in_code_block = False
+    fence_char = ""
+    fence_length = 0
+    in_display_math = False
 
     for line in lines:
         stripped = line.strip()
         new_line = line
 
         # Track fenced code so autofix never changes listing contents.
-        if stripped.startswith("```"):
-            in_code_block = not in_code_block
+        fence = re.match(r"^[ \t]{0,3}(`{3,}|~{3,})(.*)$", line)
+        if fence and (not in_code_block or (fence.group(1)[0] == fence_char and len(fence.group(1)) >= fence_length and not fence.group(2).strip())):
+            if in_code_block:
+                in_code_block = False
+            else:
+                in_code_block = True
+                fence_char, fence_length = fence.group(1)[0], len(fence.group(1))
             fixed_lines.append(new_line)
             continue
 
         if in_code_block:
+            fixed_lines.append(new_line)
+            continue
+
+        if in_display_math or '$$' in line:
+            if line.count('$$') % 2:
+                in_display_math = not in_display_math
             fixed_lines.append(new_line)
             continue
 
@@ -365,7 +393,7 @@ async def autofix_markdown(request: Request, content: str = Form(...)):
             match = re.search(r"^!\[(.*?)\]\((.*?)\)$", stripped)
             if match:
                 caption = _strip_single_dot(match.group(1))
-                caption = re.sub(r"[ \t]+[-–][ \t]+", " — ", caption)
+                caption = re.sub(r"^((?:Рисунок|Рис\.)\s+\d+(?:\.\d+)*)[ \t]*-[ \t]*", r"\1 — ", caption, flags=re.IGNORECASE)
                 url = match.group(2)
                 new_line = f"![{caption}]({url})"
                 if caption != match.group(1) or new_line != line:
@@ -373,9 +401,9 @@ async def autofix_markdown(request: Request, content: str = Form(...)):
 
         # Normalize caption dashes with nonbreaking spacing immediately,
         # avoiding repeated fixes when the typography pass runs afterward.
-        if re.search(r"(Рисунок|Таблица|Листинг)\s+\d+(?:\.\d+)*\s+[-–—]", new_line):
+        if re.match(r"^\s*(Рисунок|Таблица|Листинг)\s+\d+(?:\.\d+)*\s+-", new_line, re.IGNORECASE):
             before = new_line
-            new_line = re.sub(r"((Рисунок|Таблица|Листинг)\s+\d+(?:\.\d+)*)\s+[-–—]\s*", "\\1 — ", new_line)
+            new_line = re.sub(r"^([ \t]*(?:Рисунок|Таблица|Листинг)\s+\d+(?:\.\d+)*)\s*-\s*", "\\1 — ", new_line, flags=re.IGNORECASE)
             new_line = _strip_single_dot(new_line.rstrip())
             if new_line != before:
                 fixes.append("Заменен дефис на длинное тире в подписи")
@@ -386,13 +414,13 @@ async def autofix_markdown(request: Request, content: str = Form(...)):
             if stripped.startswith("|"):
                 if not re.fullmatch(r"[\s|:\-]+", stripped):
                     cells = re.split(r"(?<!\\)\|", new_line)
-                    fixed_cells = [apply_typography_outside_code(c) if c.strip() else c for c in cells]
+                    fixed_cells = [apply_typography_outside_code(c, preserve_en_dash=True) if c.strip() else c for c in cells]
                     joined = "|".join(fixed_cells)
                     if joined != new_line:
                         fixes.append("Привязаны неразрывные пробелы в строке таблицы")
                         new_line = joined
             else:
-                applied = apply_typography_outside_code(new_line)
+                applied = apply_typography_outside_code(new_line, preserve_en_dash=True)
                 if applied != new_line:
                     fixes.append("Привязаны неразрывные пробелы и исправлены кавычки-«елочки»")
                     new_line = applied
@@ -403,13 +431,18 @@ async def autofix_markdown(request: Request, content: str = Form(...)):
     result_parts: list = []
     chunk: list = []
     chunk_fenced = False
+    fence_char = ""
+    fence_length = 0
     for ln in fixed_lines:
-        if ln.strip().startswith("```"):
+        fence = re.match(r"^[ \t]{0,3}(`{3,}|~{3,})(.*)$", ln)
+        if fence and (not chunk_fenced or (fence.group(1)[0] == fence_char and len(fence.group(1)) >= fence_length and not fence.group(2).strip())):
             if chunk:
                 seg = "\n".join(chunk)
                 result_parts.append(seg if chunk_fenced else re.sub(r"\n{3,}", "\n\n", seg))
                 chunk = []
             chunk_fenced = not chunk_fenced
+            if chunk_fenced:
+                fence_char, fence_length = fence.group(1)[0], len(fence.group(1))
             result_parts.append(ln)
         else:
             chunk.append(ln)

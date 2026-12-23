@@ -83,13 +83,40 @@ def test_import_generated_docx_preserves_editable_body_features():
     assert "# Цель работы" in result["markdown"]
     assert "- Первый шаг" in result["markdown"]
     assert "- Второй шаг" in result["markdown"]
-    assert "Таблица 1 — Параметры" in result["markdown"]
+    assert "Таблица\u00a01\u00a0— Параметры" in result["markdown"]
     assert "| Параметр | Значение |" in result["markdown"]
     imported_name = result["uploaded_images"][0]["filename"]
     assert f"![Схема стенда]({imported_name})" in result["markdown"]
     assert imported_name == "image1.png"
     assert "Рисунок 1 — Схема стенда" not in result["markdown"]
     assert "Формула" in " ".join(result["warnings"])
+
+
+def test_import_preserves_distinct_adjacent_figure_captions_and_numbers():
+    from docx import Document
+
+    document = Document()
+    document.add_picture(io.BytesIO(PNG_1X1))
+    document.add_paragraph("Рисунок 2.4 – Измерения")
+    document.add_picture(io.BytesIO(PNG_1X1))
+    document.add_paragraph("Рисунок 2.5 — Потери")
+    result = parse_docx_bytes(_raw_docx(document))
+    assert result["markdown"] == (
+        "![Рисунок 2.4 – Измерения](image1.png)\n\n"
+        "![Рисунок 2.5 — Потери](image1_2.png)"
+    )
+
+
+def test_import_preserves_nonbreaking_spaces_in_body_and_table():
+    from docx import Document
+
+    document = Document()
+    document.add_paragraph("Значение 10\u00a0мм")
+    table = document.add_table(rows=1, cols=1)
+    table.cell(0, 0).text = "20\u00a0мм"
+    result = parse_docx_bytes(_raw_docx(document))
+    assert "10\u00a0мм" in result["markdown"]
+    assert "20\u00a0мм" in result["markdown"]
 
 
 def test_import_title_hints_recognize_samgtu_style_title_page():

@@ -18,7 +18,7 @@ from .generator import build_docx_report
 from .linter import lint_docx_document
 from .pdf_converter import convert_docx_to_pdf
 from .markdown_parser import _image_size
-from .typography import apply_typography_outside_code, strip_trailing_dot
+from .typography import apply_typography_outside_code, display_math_lines, strip_trailing_dot
 from .profile import profile_metadata, validate_profile
 from .image_input import MAX_IMAGE_SIZE, MAX_IMAGES_COUNT, validate_image_data
 from .image_refs import resolve_image_name
@@ -478,17 +478,24 @@ class HeadlessReport:
                            *, expected_snapshot_id: str | None = None) -> dict[str, Any]:
         self._check_expected(expected_snapshot_id, {"revision": expected_revision})
         fixed_lines = []
-        in_code = False
-        for line in self.content.split("\n"):
-            if line.strip().startswith("```"):
-                in_code = not in_code
-                fixed_lines.append(line)
-            elif in_code:
+        protected_lines = display_math_lines(self.content)
+        for token in MarkdownIt("commonmark").parse(self.content):
+            if not token.map:
+                continue
+            if token.type in ("fence", "code_block", "html_block") or (
+                token.type == "inline" and any(
+                    child.type in ("link_open", "image", "html_inline")
+                    for child in (token.children or [])
+                )
+            ):
+                protected_lines.update(range(*token.map))
+        for index, line in enumerate(self.content.split("\n")):
+            if index in protected_lines or re.match(r"^\s{0,3}\[[^\]]+\]:", line):
                 fixed_lines.append(line)
             elif re.match(r"^#{1,6}\s+", line):
                 fixed_lines.append(strip_trailing_dot(line))
             else:
-                fixed_lines.append(apply_typography_outside_code(line))
+                fixed_lines.append(apply_typography_outside_code(line, preserve_en_dash=True))
         fixed = "\n".join(fixed_lines)
         if len(fixed.encode("utf-8")) > MAX_MARKDOWN_BYTES:
             raise ValueError("Размер текста отчёта превышает 500 КБ")

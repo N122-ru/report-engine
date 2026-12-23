@@ -11,6 +11,7 @@ from markdown_it import MarkdownIt
 
 from .markdown_parser import _find_image_bytes
 from .section_editor import sections
+from .typography import find_dash_suggestions
 
 MAX_MARKDOWN_BYTES = 500 * 1024
 OPERATION_CACHE_MAX_BYTES = 8 * 1024 * 1024
@@ -91,7 +92,7 @@ def add_content_guards(result: dict[str, Any], markdown: str, images: dict[str, 
     result["score"] = max(0, result["score"] - 4 * len(warnings))
     if warnings and result.get("status") == "ready":
         result["status"] = "needs_review"
-    return result | guards
+    return result | guards | {"dash_review": {"offset_encoding": "utf-16", "suggestions": find_dash_suggestions(markdown)}}
 
 
 def add_missing_year_warning(result: dict[str, Any], year: int | None) -> dict[str, Any]:

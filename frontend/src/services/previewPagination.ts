@@ -35,7 +35,7 @@ export function splitPreviewTableRow(row: string): string[] {
     .split(/(?<!\\)\|/).map(cell => cell.replace(/\\\|/g, '|').trim());
 }
 
-function wrapInlineParts(parts: InlinePart[], firstLineIndent = 0, width = PAGE_CONTENT_WIDTH): InlinePart[][] {
+function wrapInlineParts(parts: InlinePart[], firstLineIndent = 0, width = PAGE_CONTENT_WIDTH, characterWidth = CHARACTER_WIDTH): InlinePart[][] {
   const text = parts.map(part => part.text).join('');
   const ranges: { part: InlinePart; start: number; end: number }[] = [];
   let offset = 0;
@@ -47,7 +47,7 @@ function wrapInlineParts(parts: InlinePart[], firstLineIndent = 0, width = PAGE_
   let start = 0;
   while (start < text.length) {
     const indent = lines.length === 0 ? firstLineIndent : 0;
-    const capacity = Math.max(1, Math.floor((width - indent) / CHARACTER_WIDTH));
+    const capacity = Math.max(1, Math.floor((width - indent) / characterWidth));
     let end = Math.min(text.length, start + capacity);
     if (end < text.length) {
       const space = text.lastIndexOf(' ', end);
@@ -86,7 +86,7 @@ export function estimateTableHeight(dataRows: string[], caption: string, hideCap
 }
 
 /** Distribute preview blocks over A4 pages without changing their source. */
-export function paginatePreviewBlocks(allBlocks: ParsedBlock[], pageBreakBeforeH1 = false): ParsedBlock[][] {
+export function paginatePreviewBlocks(allBlocks: ParsedBlock[], pageBreakBeforeH1 = false, hideCaptions = false): ParsedBlock[][] {
   if (allBlocks.length === 0) return [];
   const pages: ParsedBlock[][] = [[]];
   let currentHeight = 0;
@@ -112,6 +112,81 @@ export function paginatePreviewBlocks(allBlocks: ParsedBlock[], pageBreakBeforeH
     if (block.type === 'bibhead' && pages[pages.length - 1].length > 0) {
       pages.push([block]);
       currentHeight = block.estHeight;
+      return;
+    }
+    if (block.type === 'code' && block.data.codeLines?.length && block.estHeight > MAX_PAGE_CONTENT_HEIGHT) {
+      const lines = block.data.codeLines as string[];
+      let offset = 0;
+      while (offset < lines.length) {
+        const continuation = offset > 0;
+        const overhead = 38 + (hideCaptions || continuation ? 0 : 16);
+        const count = Math.floor((MAX_PAGE_CONTENT_HEIGHT - currentHeight - overhead) / 15);
+        if (count < 1) {
+          pages.push([]);
+          currentHeight = 0;
+          continue;
+        }
+        const codeLines = lines.slice(offset, offset + count);
+        const estHeight = overhead + codeLines.length * 15;
+        pages[pages.length - 1].push({ ...block, id: `${block.id}-line${offset}`, data: { ...block.data, codeLines, code: codeLines.join('\n'), continuation }, estHeight });
+        currentHeight += estHeight;
+        offset += codeLines.length;
+      }
+      return;
+    }
+    if (block.type === 'table' && block.data.dataRows?.length > 1 && block.estHeight > MAX_PAGE_CONTENT_HEIGHT) {
+      const [header, ...rows] = block.data.dataRows as string[];
+      const columns = Math.max(1, ...block.data.dataRows.map((row: string) => splitPreviewTableRow(row).length));
+      const width = PAGE_CONTENT_WIDTH / columns - 14;
+      const tableLines = (cell: string) => wrapInlineParts(parseReportInline(cell), 0, width, 6);
+      const rowHeightFor = (row: string) => Math.max(1, ...splitPreviewTableRow(row).map(cell => tableLines(cell).length)) * 15 + 13;
+      const overhead = (continuation: boolean) => 19 + rowHeightFor(header) + (hideCaptions ? 0 : continuation ? LINE_HEIGHT + 4 : wrapInlineParts(parseReportInline(block.data.caption)).length * LINE_HEIGHT + 4);
+      let continuation = false;
+      let chunk: string[] = [];
+      let chunkHeight = 0;
+      const flush = (splitCells?: InlinePart[][]) => {
+        if (!chunk.length && !splitCells) return;
+        const height = overhead(continuation) + chunkHeight;
+        pages[pages.length - 1].push({ ...block, id: `${block.id}-p${pages.length}`, data: { ...block.data, dataRows: [header, ...chunk], continuation, splitCells }, estHeight: height });
+        currentHeight += height;
+        continuation = true;
+        chunk = [];
+        chunkHeight = 0;
+      };
+      for (const row of rows) {
+        const cells = splitPreviewTableRow(row);
+        const lines = cells.map(tableLines);
+        const rowHeight = Math.max(1, ...lines.map(cell => cell.length)) * 15 + 13;
+        if (rowHeight + overhead(continuation) <= MAX_PAGE_CONTENT_HEIGHT) {
+          if (currentHeight + overhead(continuation) + chunkHeight + rowHeight > MAX_PAGE_CONTENT_HEIGHT) {
+            flush();
+            pages.push([]);
+            currentHeight = 0;
+          }
+          chunk.push(row);
+          chunkHeight += rowHeight;
+          continue;
+        }
+        flush();
+        if (pages[pages.length - 1].length) {
+          pages.push([]);
+          currentHeight = 0;
+        }
+        let offset = 0;
+        const totalLines = Math.max(...lines.map(cell => cell.length));
+        while (offset < totalLines) {
+          const count = Math.max(1, Math.floor((MAX_PAGE_CONTENT_HEIGHT - overhead(continuation) - 13) / 15));
+          const splitCells = lines.map(cell => cell.slice(offset, offset + count).flat());
+          chunkHeight = Math.min(count, totalLines - offset) * 15 + 13;
+          flush(splitCells);
+          offset += count;
+          if (offset < totalLines) {
+            pages.push([]);
+            currentHeight = 0;
+          }
+        }
+      }
+      flush();
       return;
     }
     if (block.type === 'list') {

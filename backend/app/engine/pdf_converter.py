@@ -13,6 +13,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
+from docx import Document
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+
 
 PDF_DISABLED_ENV = "REPORT_ENGINE_DISABLE_PDF"
 PDF_CONVERTER_ENV = "REPORT_ENGINE_PDF_CONVERTER"
@@ -163,6 +167,38 @@ def _run_converter(converter: PdfConverter, docx_path: str, pdf_path: str, tempo
         raise FileNotFoundError("Сконвертированный PDF файл не найден")
 
 
+def _prepare_figures_for_pdf(docx_bytes: bytes) -> bytes:
+    """Keep generated figure pairs in one unsplittable row for office layout engines."""
+    document = Document(io.BytesIO(docx_bytes))
+    body = document.element.body
+    for image in list(body):
+        if image.tag != qn('w:p') or not image.xpath('.//w:drawing'):
+            continue
+        properties = image.find(qn('w:pPr'))
+        keep = properties.find(qn('w:keepNext')) if properties is not None else None
+        caption = image.getnext()
+        if (keep is None or keep.get(qn('w:val')) in {'0', 'false', 'off'}
+                or caption is None or caption.tag != qn('w:p')
+                or not ''.join(node.text or '' for node in caption.xpath('.//w:t')).lstrip().startswith('Рисунок')):
+            continue
+        table = document.add_table(rows=1, cols=1)
+        table.autofit = False
+        indent = OxmlElement('w:tblInd')
+        indent.set(qn('w:w'), '108')
+        indent.set(qn('w:type'), 'dxa')
+        table._tbl.tblPr.append(indent)
+        row = table.rows[0]._tr
+        row.get_or_add_trPr().append(OxmlElement('w:cantSplit'))
+        cell = table.cell(0, 0)._tc
+        cell.remove(cell.find(qn('w:p')))
+        image.addprevious(table._tbl)
+        cell.append(image)
+        cell.append(caption)
+    output = io.BytesIO()
+    document.save(output)
+    return output.getvalue()
+
+
 def convert_docx_to_pdf(docx_bytes: bytes) -> io.BytesIO:
     """Convert DOCX bytes with a converter that was detected at request time."""
     converter = detect_pdf_converter()
@@ -176,6 +212,6 @@ def convert_docx_to_pdf(docx_bytes: bytes) -> io.BytesIO:
         docx_path = os.path.join(temporary_dir, "document.docx")
         pdf_path = os.path.join(temporary_dir, "document.pdf")
         with open(docx_path, "wb") as document:
-            document.write(docx_bytes)
+            document.write(_prepare_figures_for_pdf(docx_bytes))
         _run_converter(converter, docx_path, pdf_path, temporary_dir)
         return io.BytesIO(Path(pdf_path).read_bytes())

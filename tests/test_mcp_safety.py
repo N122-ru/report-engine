@@ -77,6 +77,35 @@ def _docx_import_fixture() -> bytes:
     ).getvalue()
 
 
+def test_dash_review_matches_http_for_both_mcp_tools(transport):
+    _, call, write, _, _, client, _ = transport
+    write('😀 3-5 и 3-5. ' + 'т' * 300 + ' 4-6.')
+    _, state = call('get_report_state')
+    content = state['markdown_content']
+    expected = client.post('/api/review/dashes', json={'content': content}).json()
+    error, snapshot = call('review_snapshot')
+    assert not error
+    assert snapshot['lint']['dash_review'] == expected
+    error, lint = call('lint_report')
+    assert not error
+    assert lint['dash_review'] == expected
+    assert len(expected['suggestions']) == 3
+    assert all(len(item['context']) <= 161 for item in expected['suggestions'])
+    for item in expected['suggestions']:
+        raw = content.encode('utf-16-le')[2 * item['start']:2 * item['end']].decode('utf-16-le')
+        assert raw == item['original']
+
+
+def test_mcp_autofix_preserves_valid_en_dash(transport):
+    _, call, write, _, _, _, _ = transport
+    write('Таблица 4.2 – Скорость передачи')
+    _, state = call('get_report_state')
+    error, _ = call('autofix_typography', expected_revision=state['revision'])
+    assert not error
+    _, updated = call('get_report_state')
+    assert '4.2 – Скорость' in updated['markdown_content']
+
+
 def test_import_docx_is_revision_guarded_and_idempotent(transport):
     _, call, _, _, _, _, _ = transport
     state_error, state = call("get_report_state")

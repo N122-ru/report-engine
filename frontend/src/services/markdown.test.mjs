@@ -36,6 +36,11 @@ test('ordinary prose uses typography but technical strings and HTML stay literal
   assert.equal(plainText('<script>alert(1)</script>'), '<script>alert(1)</script>');
 });
 
+test('preview preserves authored dashes across prose and literals', () => {
+  const source = '3–5 и 3-5; +7-900-100-20-30; ID-42; /tmp/file-3-5; https://example.com/3-5; `3-5` $3-5$';
+  assert.equal(plainText(source).replaceAll('\u00a0', ' '), source.replaceAll('`', '').replaceAll('$', ''));
+});
+
 test('image extraction handles optional Markdown titles and ignores fenced code', () => {
   const images = extractMarkdownImageSources(
     '![Схема](screen.png "Скрин стенда")\n\n~~~text\n![Литерал](ignored.png)\n~~~\n',

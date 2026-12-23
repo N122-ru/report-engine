@@ -4,7 +4,8 @@ import {
   Wand2, FileCode, Sigma, List, ListOrdered, BookOpen
 } from 'lucide-react';
 import { Icon } from './Icon';
-import { autofixMarkdown } from '../services/api';
+import { reviewDashes } from '../services/api';
+import { applyReviewSuggestion, reviewExcerpt, type ReviewSuggestion } from '../services/typographyReview';
 import { MediaDrawer } from './MediaDrawer';
 import { ImageLayout } from '../types';
 import { mergeImageFiles } from '../services/media';
@@ -36,7 +37,18 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const localSelectionRef = useRef<EditorSelection>({ start: 0, end: 0 });
   const storedSelectionRef = selectionRef || localSelectionRef;
-  const [isFixing, setIsFixing] = useState(false);
+  const [review, setReview] = useState<{ snapshot: string; version: number; initialCount: number; suggestions: ReviewSuggestion[] } | null>(null);
+  const [reviewState, setReviewState] = useState<'closed' | 'loading' | 'ready' | 'error'>('closed');
+  const requestId = useRef(0);
+  const currentContent = useRef(content);
+  const contentVersion = useRef(0);
+  useLayoutEffect(() => {
+    if (currentContent.current !== content) {
+      currentContent.current = content;
+      contentVersion.current++;
+      setReview(null);
+    }
+  }, [content]);
   const [fixMessage, setFixMessage] = useState<string | null>(null);
   const [isT9Enabled, setIsT9Enabled] = useState(true);
   const [isMediaDrawerOpen, setIsMediaDrawerOpen] = useState(false);
@@ -119,24 +131,51 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
     insertText(`\n\n${result.added.map(file => `![Иллюстрация к разделу](<${file.name}>)`).join('\n\n')}\n\n`);
   };
 
-  // Request backend typography fixes.
-  const handleAutofix = async () => {
-    setIsFixing(true);
-    setFixMessage(null);
+  const handleReview = async () => {
+    const snapshot = currentContent.current;
+    const version = contentVersion.current;
+    const id = ++requestId.current;
+    setReview(null);
+    setReviewState('loading');
     try {
-      const res = await autofixMarkdown(content);
-      onChange(res.fixed_content);
-      if (res.fixes_applied.length > 0) {
-        setFixMessage(`Применено исправлений: ${res.fixes_applied.length}`);
-      } else {
-        setFixMessage("Ошибок оформления нет");
+      const suggestions = await reviewDashes(snapshot);
+      if (requestId.current !== id) return;
+      if (contentVersion.current !== version || currentContent.current !== snapshot || textareaRef.current?.value !== snapshot) {
+        setReviewState('ready');
+        return;
       }
-      setTimeout(() => setFixMessage(null), 4000);
+      setReview({ snapshot, version, initialCount: suggestions.length, suggestions });
+      setReviewState('ready');
     } catch {
-      setFixMessage("Ошибка при обращении к линтеру");
-    } finally {
-      setIsFixing(false);
+      if (requestId.current === id) setReviewState('error');
     }
+  };
+
+  const closeReview = () => {
+    requestId.current++;
+    setReview(null);
+    setReviewState('closed');
+  };
+
+  const jumpToSuggestion = (suggestion: ReviewSuggestion) => {
+    const ta = textareaRef.current;
+    if (!review || !ta || contentVersion.current !== review.version || currentContent.current !== review.snapshot || ta.value !== review.snapshot) return;
+    ta.focus();
+    ta.setSelectionRange(suggestion.start, suggestion.end);
+    rememberSelection(ta);
+  };
+
+  const acceptSuggestion = (suggestion: ReviewSuggestion) => {
+    if (!review || contentVersion.current !== review.version || textareaRef.current?.value !== review.snapshot) return;
+    const next = applyReviewSuggestion(currentContent.current, review.snapshot, suggestion);
+    if (next === null) return;
+    const delta = suggestion.replacement.length - (suggestion.end - suggestion.start);
+    const suggestions = review.suggestions.filter(item => item.start !== suggestion.start || item.end !== suggestion.end).map(item => item.start >= suggestion.end
+      ? { ...item, start: item.start + delta, end: item.end + delta } : item);
+    currentContent.current = next;
+    contentVersion.current++;
+    setReview({ snapshot: next, version: contentVersion.current, initialCount: review.initialCount, suggestions });
+    onChange(next);
   };
 
   return (
@@ -288,20 +327,56 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             <span>Т9: {isT9Enabled ? 'вкл' : 'выкл'}</span>
           </button>
 
-          {/* Fixed-position autofix button. */}
           <button
             type="button"
-            onClick={handleAutofix}
-            disabled={isFixing}
-            className="flex items-center gap-1 rounded bg-slate-200/80 border border-slate-300 px-2.5 py-1 font-bold text-slate-700 hover:bg-slate-300 active:scale-95 transition-all disabled:opacity-50"
-            title="Автоматически убрать точки в заголовках, исправить тире в подписях и неразрывные пробелы по ГОСТ"
+            onClick={handleReview}
+            className="flex items-center gap-1 rounded bg-slate-200/80 border border-slate-300 px-2.5 py-1 font-bold text-slate-700 hover:bg-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700"
+            title="Проверить тире и дефисы"
           >
             <Icon icon={Wand2} size="sm" className="text-slate-600" />
-            <span className="hidden sm:inline">Автоисправление</span>
-            <span className="sm:hidden">Авто</span>
+            <span className="hidden sm:inline">Проверить типографику</span>
+            <span className="sm:hidden">Типографика</span>
           </button>
         </div>
       </div>
+
+      {reviewState !== 'closed' && (
+        <section aria-label="Проверка типографики" className="shrink-0 border-b border-slate-200 bg-slate-50 px-3 py-2 text-xs">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-bold text-slate-800">Тире и дефисы</h2>
+            <button type="button" onClick={closeReview} className="rounded px-2 py-1 text-slate-700 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700">Закрыть</button>
+          </div>
+          {reviewState === 'loading' && <p role="status">Проверяем текст…</p>}
+          {reviewState === 'error' && <p role="alert">Не удалось проверить текст. Попробуйте ещё раз.</p>}
+          {reviewState === 'ready' && (!review || review.snapshot !== content) && (
+            <p role="status">Текст изменился. <button type="button" onClick={handleReview} className="underline font-semibold">Проверить снова</button></p>
+          )}
+          {reviewState === 'ready' && review?.snapshot === content && (
+            <div aria-live="polite">
+              <p className="text-slate-600">{review.suggestions.length ? `На проверку: ${review.suggestions.length}` : review.initialCount ? 'Замечаний для просмотра больше нет.' : 'Подозрительных мест не найдено.'}</p>
+              <ul className="max-h-48 overflow-y-auto divide-y divide-slate-200">
+                {review.suggestions.map((suggestion, index) => {
+                  const excerpt = reviewExcerpt(review.snapshot, suggestion.start, suggestion.end);
+                  return (
+                    <li key={`${suggestion.start}-${suggestion.end}`} className="py-2 space-y-1.5">
+                      <p className="text-slate-700">Строка {excerpt.line}</p>
+                      <p className="font-mono whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-slate-900">{excerpt.before}<u className="decoration-2 decoration-amber-600 underline-offset-2">{excerpt.fragment}</u>{excerpt.after}</p>
+                      <div className="flex flex-wrap gap-2">
+                        <button type="button" onClick={() => jumpToSuggestion(suggestion)} className="rounded border border-slate-300 bg-white px-2 py-1.5 font-semibold hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700">Перейти</button>
+                        <button type="button" onClick={() => acceptSuggestion(suggestion)} className="rounded border border-blue-700 bg-blue-700 px-2 py-1.5 font-semibold text-white hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Заменить на «{suggestion.replacement}»</button>
+                        {suggestion.kind === 'caption' && suggestion.replacement.includes('—') && (
+                          <button type="button" onClick={() => acceptSuggestion({ ...suggestion, replacement: suggestion.replacement.replace('—', '–') })} className="rounded border border-blue-700 bg-white px-2 py-1.5 font-semibold text-blue-800 hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Заменить на «–»</button>
+                        )}
+                        <button type="button" onClick={() => setReview({ ...review, suggestions: review.suggestions.filter((_, i) => i !== index) })} className="rounded px-2 py-1.5 text-slate-700 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700">Оставить</button>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Markdown editor and media drawer. */}
       <div className="flex-1 relative flex min-h-0 overflow-hidden">

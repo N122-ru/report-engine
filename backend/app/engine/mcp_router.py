@@ -31,7 +31,7 @@ from .security import MAX_MARKDOWN_SIZE, check_rate_limit, validate_markdown_siz
 from ..models.report import ReportMetadata, GenerateOptions, ImageLayout
 from .generator import build_docx_report
 from .linter import lint_docx_document
-from .typography import apply_typography_outside_code, strip_trailing_dot
+from .typography import apply_typography_outside_code, display_math_lines, strip_trailing_dot
 from .section_editor import edit_section, sections, section_identifier
 from .section_editor import normalize_section_heading
 from .block_editor import blocks, edit_block, move_figure
@@ -1483,7 +1483,7 @@ async def _dispatch_mcp_tool(tool_name: str, args: Dict[str, Any], session: Sess
         lines = content.split("\n")
         fixed_lines = []
         fixes_count = 0
-        protected_lines = set()
+        protected_lines = display_math_lines(content)
         for token in MarkdownIt("commonmark").parse(content):
             if not token.map:
                 continue
@@ -1506,7 +1506,7 @@ async def _dispatch_mcp_tool(tool_name: str, args: Dict[str, Any], session: Sess
                 fixed_lines.append(cl)
                 continue
 
-            typographed = apply_typography_outside_code(line)
+            typographed = apply_typography_outside_code(line, preserve_en_dash=True)
             if typographed != line:
                 fixes_count += 1
             fixed_lines.append(typographed)

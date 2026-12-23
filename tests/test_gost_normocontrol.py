@@ -23,6 +23,11 @@ def test_invalid_custom_logo_data_url_does_not_break_docx_generation():
 
     assert document.paragraphs
 
+def test_generated_caption_separator_uses_nonbreaking_space():
+    assert clean_figure_caption("Схема", "4.2") == "Рисунок\u00a04.2\u00a0— Схема"
+    assert clean_table_caption("Параметры", "4.2") == "Таблица\u00a04.2\u00a0— Параметры"
+
+
 def test_typography_edge_cases():
     # 1. Quotes with inches
     text = 'Экран 15" и процессор "Core i7"'
@@ -32,12 +37,12 @@ def test_typography_edge_cases():
 
     # 2. Dot in figure caption
     cap = clean_figure_caption("Рисунок 1. Архитектурная схема", 1)
-    assert cap == "Рисунок\u00A01 — Архитектурная схема"
-    assert clean_figure_caption("информация с msinfo32", 1) == "Рисунок\u00A01 — Информация с\u00A0msinfo32"
+    assert cap == "Рисунок\u00A01 — Архитектурная схема"
+    assert clean_figure_caption("информация с msinfo32", 1) == "Рисунок\u00A01 — Информация с\u00A0msinfo32"
 
     # 3. Dot in table caption
     tcap = clean_table_caption("Таблица 2. Исходные параметры", 2)
-    assert tcap == "Таблица\u00A02 — Исходные параметры"
+    assert tcap == "Таблица\u00A02 — Исходные параметры"
 
     # Bind prepositions in either case and year suffixes with nonbreaking spaces.
     res_prep = apply_typography_rules("В отчете и в таблице за 2026 г. указаны данные.")
@@ -73,7 +78,7 @@ def test_table_constructor_markdown_renders_as_a_word_table():
     assert len(document.tables) == 1
     assert document.tables[0].cell(0, 0).text == "Параметр"
     assert document.tables[0].cell(1, 1).text == "eth0"
-    assert "Таблица\u00a01 — Параметры системы" in [p.text for p in document.paragraphs]
+    assert "Таблица\u00a01 — Параметры системы" in [p.text for p in document.paragraphs]
 
 def test_docx_escaped_asterisks_remain_literal_and_latex_is_not_markdown():
     from app.models.report import GenerateOptions
@@ -587,7 +592,7 @@ def test_table_caption_consumes_only_numbered_prefix():
     doc = docx.Document(build_docx_report(ReportMetadata(), md_num))
     paras = [p.text for p in doc.paragraphs]
     assert not any("Таблица 1 – Параметры" in t for t in paras)
-    assert any(t.startswith("Таблица 1 — Параметры") for t in paras)
+    assert any(t.startswith("Таблица 1 – Параметры") for t in paras)
 
     md_sent = "Таблица: данные отсутствуют\n\n| Узел | IP |\n|---|---|\n| srv | 1.1.1.1 |"
     doc2 = docx.Document(build_docx_report(ReportMetadata(), md_sent))
@@ -616,14 +621,14 @@ def test_hybrid_caption_numbering():
     md = "![Рисунок 5 — Схема](a.png)\n\n![Просто схема](b.png)\n\n![Рис. 2 — План](c.png)\n\n![Ещё](d.png)"
     doc = docx.Document(build_docx_report(ReportMetadata(), md))
     caps = [p.text for p in doc.paragraphs if p.text.startswith("Рисунок")]
-    assert caps == ["Рисунок 5 — Схема", "Рисунок 1 — Просто схема", "Рисунок 2 — План", "Рисунок 3 — Ещё"]
+    assert caps == ["Рисунок 5 — Схема", "Рисунок 1 — Просто схема", "Рисунок 2 — План", "Рисунок 3 — Ещё"]
 
     md_tbl = "Таблица 7 – Параметры\n\n| A |\n|---|\n| 1 |\n\n| B |\n|---|\n| 2 |"
     doc = docx.Document(build_docx_report(ReportMetadata(), md_tbl))
     caps = [p.text for p in doc.paragraphs if p.text.startswith("Таблица")]
     assert len(caps) == 2
-    assert caps[0].startswith("Таблица 7 — Параметры")
-    assert caps[1].startswith("Таблица 1 — Исходные данные")
+    assert caps[0].startswith("Таблица 7 – Параметры")
+    assert caps[1].startswith("Таблица 1 — Исходные данные")
 
 
 def test_linter_duplicate_numbers():
@@ -759,8 +764,8 @@ def test_figure_duplicate_caption_absorption():
     p_texts1 = [p.text.strip() for p in doc1.paragraphs if p.text.strip()]
     caps1 = [t for t in p_texts1 if t.startswith("Рисунок")]
     assert len(caps1) == 1
-    assert caps1[0] == "Рисунок 1 — Схема сети"
-    assert p_texts1.count("Рисунок 1 — Схема сети") == 1
+    assert caps1[0] == "Рисунок 1 — Схема сети"
+    assert p_texts1.count("Рисунок 1 — Схема сети") == 1
     assert "Текст после рисунка." in p_texts1
 
     # A caption can occupy a separate paragraph after the image.
@@ -769,7 +774,7 @@ def test_figure_duplicate_caption_absorption():
     p_texts2 = [p.text.strip() for p in doc2.paragraphs if p.text.strip()]
     caps2 = [t for t in p_texts2 if t.startswith("Рисунок")]
     assert len(caps2) == 1
-    assert caps2[0] == "Рисунок 1 — Схема алгоритма"
+    assert caps2[0] == "Рисунок 1 — Схема алгоритма"
 
     # Replace generic filename alt text with the meaningful caption below.
     md3 = "# Раздел\n\n![screen_01.png](screen_01.png)\nРисунок 2 — Настройка сетевого адаптера\n\nТекст."
@@ -777,7 +782,7 @@ def test_figure_duplicate_caption_absorption():
     p_texts3 = [p.text.strip() for p in doc3.paragraphs if p.text.strip()]
     caps3 = [t for t in p_texts3 if t.startswith("Рисунок")]
     assert len(caps3) == 1
-    assert caps3[0] == "Рисунок 2 — Настройка сетевого адаптера"
+    assert caps3[0] == "Рисунок 2 — Настройка сетевого адаптера"
 
     # A caption can precede the image.
     md4 = "# Раздел\n\nРисунок 1 — Топология сети\n\n![Топология сети](top.png)\n\nТекст."
@@ -785,7 +790,7 @@ def test_figure_duplicate_caption_absorption():
     p_texts4 = [p.text.strip() for p in doc4.paragraphs if p.text.strip()]
     caps4 = [t for t in p_texts4 if t.startswith("Рисунок")]
     assert len(caps4) == 1
-    assert caps4[0] == "Рисунок 1 — Топология сети"
+    assert caps4[0] == "Рисунок 1 — Топология сети"
 
     # Consecutive images can each have duplicate captions.
     md5 = "# Раздел\n\n![Схема 1](a.png)\nРисунок 1 — Схема 1\n\n![Схема 2](b.png)\nРисунок 2 — Схема 2"
@@ -793,12 +798,12 @@ def test_figure_duplicate_caption_absorption():
     p_texts5 = [p.text.strip() for p in doc5.paragraphs if p.text.strip()]
     caps5 = [t for t in p_texts5 if t.startswith("Рисунок")]
     assert len(caps5) == 2
-    assert caps5[0] == "Рисунок 1 — Схема 1"
-    assert caps5[1] == "Рисунок 2 — Схема 2"
+    assert caps5[0] == "Рисунок 1 — Схема 1"
+    assert caps5[1] == "Рисунок 2 — Схема 2"
 
 
-def test_mac_and_binary_non_breaking_hyphens():
-    """Verify U+2011 nonbreaking hyphens in MAC addresses and binary chains."""
+def test_mac_and_binary_preserve_authored_hyphens():
+    """Verify literal hyphens survive in prose, inline code, and binary chains."""
     md = (
         "# Раздел\n\n"
         "MAC-адрес адаптера: `50-BB-B5-50-31-32` и в обычном тексте 50-BB-B5-50-31-32.\n\n"
@@ -808,17 +813,14 @@ def test_mac_and_binary_non_breaking_hyphens():
     doc = docx.Document(build_docx_report(ReportMetadata(), md))
     full_text = "\n".join(p.text for p in doc.paragraphs)
 
-    # Prose uses U+2011 nonbreaking hyphens.
-    assert "50\u2011BB\u2011B5\u201150\u201131\u201132" in full_text
-    assert "MAC\u2011адрес" in full_text
-
-    # Inline code also uses nonbreaking hyphens.
-    assert "01010000\u201110111011\u201110110101\u201101010000\u201100110001\u201100110010" in full_text
+    assert full_text.count("50-BB-B5-50-31-32") == 2
+    assert "MAC-адрес" in full_text
+    assert "01010000-10111011-10110101-01010000-00110001-00110010" in full_text
 
     # Separate colon-ended prose and code literals to avoid justification gaps.
     p_texts = [p.text.strip() for p in doc.paragraphs if p.text.strip()]
-    assert "Полное двоичное представление MAC‑адреса:" in p_texts
-    assert "01010000‑10111011‑10110101‑01010000‑00110001‑00110010" in p_texts
+    assert "Полное двоичное представление MAC-адреса:" in p_texts
+    assert "01010000-10111011-10110101-01010000-00110001-00110010" in p_texts
 
 
 def test_search_grounding_citations_cleanup():
@@ -1007,7 +1009,7 @@ def test_bibliography_formats_gost_r_705():
         "kind": "article", "authors": "П.П. Петров", "title": "Анализ трафика",
         "publisher": "Сети и связь", "year": "2024", "details": "№ 3. – С. 12–18"
     })
-    assert article == "П.П.\u00A0Петров. Анализ трафика // Сети и\u00A0связь.\u00A0— 2024.\u00A0— №\u00A03.\u00A0— С.\u00A012–18."
+    assert article == "П.П.\u00A0Петров. Анализ трафика // Сети и\u00A0связь.\u00A0— 2024.\u00A0— №\u00A03. – С.\u00A012–18."
     site = format_reference({
         "kind": "website", "title": "Учебный ресурс", "url": "https://example.com", "details": "24.09.2026"
     })
@@ -1072,6 +1074,18 @@ def test_tall_image_height_capped_in_docx():
     pic = doc.inline_shapes[0]
     assert pic.height <= Mm(200) + 1000  # Allow EMU rounding tolerance.
     assert pic.width < Mm(155)  # Reduce width proportionally.
+
+
+@pytest.mark.parametrize("markdown", [
+    "![Фото](figure.png)\n\nРисунок 2.4 – Название",
+    "Рисунок 2.4 – Название\n\n![Фото](figure.png)",
+    "![Фото](figure.png)\nРисунок 2.4 – Название",
+    "Рисунок 2.4 – Название\n![Фото](figure.png)",
+])
+def test_adjacent_figure_caption_preserves_authored_separator(markdown):
+    doc = docx.Document(build_docx_report(ReportMetadata(), markdown, images_dict={"figure.png": _solid_png(10, 10)}))
+    captions = [p.text for p in doc.paragraphs if p.text.startswith("Рисунок")]
+    assert captions == ["Рисунок\u00a02.4\u00a0– Название"]
 
 
 def test_figure_caption_has_visible_space_before_following_paragraph():
@@ -1162,9 +1176,9 @@ def test_manual_dotted_figure_numbering_preserved():
     doc = docx.Document(build_docx_report(ReportMetadata(), md))
     caps = [p.text for p in doc.paragraphs if p.text.startswith("Рисунок")]
     assert caps == [
-        "Рисунок\u00A04.2 — Схема стенда",
-        "Рисунок\u00A04.3 — План сети",
-        "Рисунок\u00A04.1 — График",
+        "Рисунок\u00A04.2 — Схема стенда",
+        "Рисунок\u00A04.3 — План сети",
+        "Рисунок\u00A04.1 — График",
     ]
 
 
@@ -1173,7 +1187,7 @@ def test_manual_dotted_number_from_separate_caption_line():
     md = "# Раздел\n\n![Схема сети](net.png)\nРисунок 4.2 — Схема сети\n\nТекст."
     doc = docx.Document(build_docx_report(ReportMetadata(), md))
     caps = [p.text for p in doc.paragraphs if p.text.startswith("Рисунок")]
-    assert caps == ["Рисунок\u00A04.2 — Схема сети"]
+    assert caps == ["Рисунок\u00A04.2 — Схема сети"]
 
 
 def test_manual_dotted_table_numbering_preserved():
@@ -1182,7 +1196,7 @@ def test_manual_dotted_table_numbering_preserved():
     doc = docx.Document(build_docx_report(ReportMetadata(), md))
     caps = [p.text for p in doc.paragraphs if p.text.startswith("Таблица")]
     assert len(caps) == 1
-    assert caps[0] == "Таблица\u00A04.2 — Параметры"
+    assert caps[0] == "Таблица\u00A04.2 — Параметры"
 
 
 def test_find_missing_images():

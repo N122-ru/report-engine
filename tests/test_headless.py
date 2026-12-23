@@ -359,6 +359,14 @@ def test_headless_autofix_preserves_multi_backtick_code(report):
     assert "Литерал ``3-5`` не менять." in report.get_report_state()["markdown_content"]
 
 
+def test_headless_autofix_preserves_display_math(report):
+    report.create_report()
+    add_section(report, '# Текст', '$$\nx=3-5\n$$\n\n~~~text\n11-15\n~~~')
+    report.autofix_typography(report.get_report_state()['revision'])
+    assert '$$\nx=3-5\n$$' in report.get_report_state()['markdown_content']
+    assert '~~~text\n11-15\n~~~' in report.get_report_state()['markdown_content']
+
+
 def test_lint_report_warns_for_unknown_reference_keys(report):
     """Verify lint_report exposes reference fields ignored by the renderer."""
     report.create_report({

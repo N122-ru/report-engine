@@ -105,7 +105,7 @@ def _run_markdown(run: Run) -> str:
     text = run.text or ""
     if not text:
         return ""
-    text = text.replace("\t", "    ").replace("\r", "").replace("\n", "\n").replace("\u00a0", " ")
+    text = text.replace("\t", "    ").replace("\r", "").replace("\n", "\n")
     if run.bold and run.italic:
         return f"***{text}***"
     if run.bold:
@@ -312,7 +312,7 @@ def _cell_text(
     for paragraph in cell.paragraphs:
         text, paragraph_images = _paragraph_parts(paragraph, used_names, warnings, image_counter)
         if text.strip():
-            values.append(text.replace("**", "").strip().replace("\u00a0", " "))
+            values.append(text.replace("**", "").strip())
         images.extend(paragraph_images)
     return "<br>".join(values).replace("|", "\\|"), images
 
@@ -571,7 +571,14 @@ def parse_docx(
             for block in blocks[: page_break_index + 1]:
                 block["skip"] = True
 
-    # Move a standalone figure caption into the neighboring image alt text.
+    # Prefer the preceding image because Word captions normally follow figures.
+    assigned_images: set[int] = set()
+    image_positions = {
+        id(image): position
+        for position, image in enumerate(
+            (image for block in blocks if not block["skip"] for image in block.get("images", [])), 1
+        )
+    }
     for index, block in enumerate(blocks):
         if block["kind"] != "paragraph" or block["images"] or block["skip"]:
             continue
@@ -581,19 +588,24 @@ def parse_docx(
         neighbor = next(
             (
                 blocks[j]
-                for j in (index + 1, index - 1)
+                for j in (index - 1, index + 1)
                 if 0 <= j < len(blocks)
                 and blocks[j]["kind"] == "paragraph"
-                and blocks[j]["images"]
+                and len(blocks[j]["images"]) == 1
                 and not blocks[j]["skip"]
+                and id(blocks[j]["images"][0]) not in assigned_images
             ),
             None,
         )
-        if neighbor and neighbor["kind"] == "paragraph" and neighbor["images"] and not neighbor["skip"]:
-            for image in neighbor["images"]:
-                if _generic_image_alt(image.get("alt", "")):
-                    image["alt"] = caption[1] or image.get("alt", "")
-            block["skip"] = True
+        if neighbor:
+            image = neighbor["images"][0]
+            if _generic_image_alt(image.get("alt", "")):
+                if caption[0] == str(image_positions[id(image)]) and caption[1] and " — " in block["plain"]:
+                    image["alt"] = caption[1]
+                else:
+                    image["alt"] = block["plain"]
+                assigned_images.add(id(image))
+                block["skip"] = True
 
     rendered: list[str] = []
     list_counters: defaultdict[tuple[str, int], int] = defaultdict(int)

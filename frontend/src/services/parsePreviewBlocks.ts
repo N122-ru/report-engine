@@ -153,7 +153,7 @@ export const parsePreviewBlocks = (content: string, meta: ReportMetadata, imageS
           // matching backend clean_figure_caption (typography.py).
           // Use separator lookahead because JS word boundaries exclude Cyrillic.
           const cleanAlt = rawAlt.replace(/^(рисунок|рис)(?=[\s.\d:–—-]|$)\.?\s*\d*(?:\.\d+)*\s*[-–—:.]?\s*/i, '').trim() || rawAlt;
-          const alt = capitalizeCaption(cleanAlt.replace(/\s+[-–—]\s+/g, ' — '));
+          const alt = capitalizeCaption(cleanAlt);
           const filename = (srcRaw || '').trim().replace(/^<|>$/g, '');
           const layoutName = resolveImageName(filename, Object.keys(meta.image_layouts || {}));
           const layout = layoutName ? meta.image_layouts?.[layoutName] : undefined;
@@ -167,7 +167,8 @@ export const parsePreviewBlocks = (content: string, meta: ReportMetadata, imageS
           const pictureHeight = dimensions?.width
             ? renderWidthPx * dimensions.height / dimensions.width
             : 175;
-          const caption = `Рисунок\u00A0${figNum} — ${alt}`;
+          const separator = stripped.match(/^(?:рисунок|рис\.?)\s*\d+(?:\.\d+)*\s*([-–—])/i)?.[1] || '—';
+          const caption = `Рисунок\u00A0${figNum}\u00A0${separator} ${alt}`;
           blocks.push({
             id: `img-${blocks.length}`,
             type: 'image',
@@ -190,8 +191,20 @@ export const parsePreviewBlocks = (content: string, meta: ReportMetadata, imageS
         if (trimmed.startsWith('![')) {
           const onlyImg = trimmed.match(/^!\[([^\]]*)\]\((<[^>]*>|[^)\s]+)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\)$/);
           if (onlyImg) {
-            emitImage(onlyImg[1], onlyImg[2]);
-            i++;
+            const captionPattern = /^(?:\*{1,2}|_{1,2})?\s*(?:рисунок|рис\.?)\s*\d+(?:\.\d+)*(?:\s*[:–—-]\s*\S.*|\s*)$/i;
+            const genericAlt = /^(?:|image|img|рисунок|рис\.?|иллюстрация|photo|фото|скриншот|screenshot|(?:рисунок|рис\.?)?\s*\d+(?:\.\d+)*|.*\.(?:png|jpe?g|svg|webp|gif|bmp))$/i.test(onlyImg[1].trim());
+            let before = i - 1;
+            while (before >= 0 && !lines[before].trim()) before--;
+            let after = i + 1;
+            while (after < lines.length && !lines[after].trim()) after++;
+            const previousBlock = blocks.at(-1);
+            const previousCaption = before >= 0 && captionPattern.test(lines[before].trim())
+              && previousBlock?.type === 'p' && previousBlock.data.text === lines[before].trim();
+            const nextCaption = after < lines.length && captionPattern.test(lines[after].trim());
+            const caption = nextCaption ? lines[after].trim() : previousCaption ? lines[before].trim() : '';
+            if (previousCaption && blocks.at(-1)?.type === 'p') blocks.pop();
+            emitImage(genericAlt && caption ? caption.replace(/^(?:\*{1,2}|_{1,2})|(?:\*{1,2}|_{1,2})$/g, '') : onlyImg[1], onlyImg[2]);
+            i = nextCaption ? after + 1 : i + 1;
             continue;
           }
         }
@@ -227,6 +240,7 @@ export const parsePreviewBlocks = (content: string, meta: ReportMetadata, imageS
         const dataRows = tableLines.filter(r => !isSepRow(r));
         let tableTitle = 'Исходные данные и параметры';
         let explicitTbl: string | null = null;
+        let tableSeparator = '—';
         const prev = blocks[blocks.length - 1];
         if (prev && prev.type === 'p') {
           const pt = String(prev.data.text || '');
@@ -234,6 +248,7 @@ export const parsePreviewBlocks = (content: string, meta: ReportMetadata, imageS
             || (pt.length < 80 ? pt.match(/^(?:таблица|табл\.?)\s*(\d+(?:\.\d+)*)\b\s*([\s\S]*)$/i) : null);
           if (mCap) {
             explicitTbl = mCap[1];
+            tableSeparator = pt.match(/^(?:таблица|табл\.?)\s*\d+(?:\.\d+)*\s*([-–—])/i)?.[1] || '—';
             const cand = (mCap[2] || '').trim();
             if (cand) tableTitle = cand.charAt(0).toUpperCase() + cand.slice(1);
             blocks.pop();
@@ -245,7 +260,7 @@ export const parsePreviewBlocks = (content: string, meta: ReportMetadata, imageS
           explicitTbl = extractExplicitNumber(lastHeading, TABLE_NUM_RE);
         }
         const tblNum = assignCaptionNumber(usedTblNums, tblAuto, explicitTbl);
-        const caption = `Таблица\u00A0${tblNum} — ${tableTitle}`;
+        const caption = `Таблица\u00A0${tblNum}\u00A0${tableSeparator} ${tableTitle}`;
         const estHeight = estimateTableHeight(dataRows, caption, meta.hide_captions);
         blocks.push({
           id: `tbl-${blocks.length}`,

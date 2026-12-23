@@ -485,7 +485,6 @@ export const App: React.FC = () => {
     handleDownloadDocx,
     handleDownloadPdf,
     handleDownloadTitleOnly,
-    handleAutofix,
     handleExportJson,
     handleExportProfile,
     handleImportProfile,
@@ -615,7 +614,6 @@ export const App: React.FC = () => {
         onOpenTableModal={() => setIsTableModalOpen(true)}
         onRegisterInsert={registerEditorInsert}
         editorSelectionRef={editorSelectionRef}
-        onAutofix={handleAutofix}
         onHeadingAlignmentChange={handleHeadingAlignmentChange}
         onPageNumberingChange={handlePageNumberingChange}
         onPageBreakBeforeH1Change={handlePageBreakBeforeH1Change}

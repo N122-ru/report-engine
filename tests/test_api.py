@@ -62,7 +62,7 @@ def test_autofix():
     assert res.status_code == 200
     data = res.json()
     assert "# 1. Цель работы" in data["fixed_content"] # dot stripped
-    assert "–" in data["fixed_content"] or "—" in data["fixed_content"] # hyphen converted to dash
+    assert "![Схема сети - тестовая](net.png)" in data["fixed_content"] # Ordinary title punctuation is preserved.
     # Preserve straight quotes and hyphens inside fenced code.
     assert 'msg = "hello - world"' in data["fixed_content"]
     assert 'val = x - y' in data["fixed_content"]
@@ -164,13 +164,13 @@ def test_autofix_deduplicates_figure_captions():
     assert "В соответствии со схемой выполним настройку интерфейса." in fixed3.replace("\xa0", " ")
     assert not any("дублирующая подпись" in fix.lower() for fix in res3.json()["fixes_applied"])
 
-    # Convert the assignment heading to prose.
+    # Preserve the author's assignment section and its contents.
     content4 = "# Цель работы\nИзучение сети.\n\n# Задание\n1. Настроить адаптер.\n\n# Ход работы\n"
     res4 = client.post("/api/autofix", data={"content": content4})
     assert res4.status_code == 200
     fixed4 = res4.json()["fixed_content"]
-    assert "# Задание" not in fixed4
-    assert "Для достижения цели поставлены задачи:" in fixed4.replace("\xa0", " ")
+    assert "# Задание\n1. Настроить адаптер." in fixed4.replace("\xa0", " ")
+    assert "Для достижения цели поставлены задачи:" not in fixed4.replace("\xa0", " ")
 
 def test_spa_index_html_not_cached(tmp_path, monkeypatch):
     # Serve index.html with no-store to avoid pinning stale bundles.

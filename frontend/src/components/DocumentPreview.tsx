@@ -15,7 +15,6 @@ interface DocumentPreviewProps {
   meta: ReportMetadata;
   content: string;
   images: File[];
-  onAutofix: () => void;
   headingAlignment?: 'left' | 'center';
   onHeadingAlignmentChange?: (align: 'left' | 'center') => void;
   pageNumbering?: 'center' | 'right' | 'none';
@@ -31,7 +30,6 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
   meta,
   content: sourceContent,
   images,
-  onAutofix,
   headingAlignment = meta.heading_alignment || 'center',
   onHeadingAlignmentChange,
   pageNumbering = meta.page_numbering || 'center',
@@ -179,8 +177,8 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
 
   // Approximate the DOCX layout by distributing blocks across A4 pages.
   const parsedPages = useMemo(() => paginatePreviewBlocks(
-    [...parsedBlocks, ...bibBlocks], pageBreakBeforeH1
-  ), [parsedBlocks, bibBlocks, pageBreakBeforeH1]);
+    [...parsedBlocks, ...bibBlocks], pageBreakBeforeH1, meta.hide_captions
+  ), [parsedBlocks, bibBlocks, pageBreakBeforeH1, meta.hide_captions]);
 
   const titleGaps = useMemo(() => calculateTitleGaps(meta), [meta]);
   const ministryLines = useMemo(() => splitMinistryLines(meta.ministry), [meta.ministry]);
@@ -477,7 +475,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                       if (block.type === 'code') {
                         return (
                           <div key={block.id} className="pt-2 pb-2">
-                            {!meta.hide_captions && (
+                            {!meta.hide_captions && !block.data.continuation && (
                               <div 
                                 className="text-[12px] italic mb-1 text-left font-serif leading-none"
                                 style={{ textIndent: '0px' }}
@@ -543,11 +541,13 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                         return (
                           <div key={block.id} className="pt-2.5 pb-2">
                             {!meta.hide_captions && (
-                              <div 
+                              <div
                                 className="text-[14px] mb-1 text-left font-serif font-normal leading-none"
                                 style={{ textIndent: '0px' }}
                               >
-                                {block.data.caption}
+                                {block.data.continuation
+                                  ? `Продолжение таблицы ${String(block.data.caption).match(/^Таблица\s+(\d+(?:\.\d+)*)/)?.[1] || ''}`
+                                  : block.data.caption}
                               </div>
                             )}
                             <table className="w-full table-fixed text-left border-collapse border border-black text-[11px] leading-snug">
@@ -570,6 +570,15 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                                     </tr>
                                   );
                                 })}
+                                {block.data.splitCells && (
+                                  <tr>
+                                    {block.data.splitCells.map((parts: Parameters<typeof renderInlineParts>[0], cI: number) => (
+                                      <td key={cI} className="p-1.5 border border-black text-left [overflow-wrap:anywhere]">
+                                        {renderInlineParts(parts, latexMode)}
+                                      </td>
+                                    ))}
+                                  </tr>
+                                )}
                               </tbody>
                             </table>
                           </div>
@@ -668,7 +677,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             {/* Bibliography uses the shared bibhead/bibref pagination blocks. */}
             </div>
           </div>
-        ) : <PreviewLinterPanel hasReportText={hasReportText} linterStatus={linterStatus} onAutofix={onAutofix} />}
+        ) : <PreviewLinterPanel hasReportText={hasReportText} linterStatus={linterStatus} />}
       </div>
     </div>
   );

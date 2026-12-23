@@ -326,7 +326,7 @@ def test_mcp_autofix_preserves_markdown_links_and_code_and_requires_revision():
         "Снимок ![Схема](Wi-Fi.png) и [файл](https://example.org/Wi-Fi.png).\n\n"
         "~~~bash\nWi-Fi.png и IP-адрес\n~~~\n\n"
         "    Wi-Fi.png и IP-адрес\n\n"
-        "Команда `Wi-Fi.png` не меняется.\n"
+        "Команда `Wi-Fi.png` не меняется.\n\n$$\nx=3-5\n$$\n"
     )
     client.post(f"/api/session/{token}/sync", json={"content": original})
     missing, _ = _call_report_tool(token, "autofix_typography", {})
@@ -344,6 +344,7 @@ def test_mcp_autofix_preserves_markdown_links_and_code_and_requires_revision():
     assert "~~~bash\nWi-Fi.png и IP-адрес\n~~~" in current
     assert "    Wi-Fi.png и IP-адрес" in current
     assert "`Wi-Fi.png`" in current
+    assert "$$\nx=3-5\n$$" in current
     assert payload["revision"] != state["revision"]
     assert payload["diff"]
 

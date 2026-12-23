@@ -44,7 +44,7 @@ export function parseReportInline(source: string): InlinePart[] {
     else if (['text', 'code_inline', 'report_math', 'softbreak', 'hardbreak'].includes(token.type)) {
       const kind = token.type === 'code_inline' ? 'code' : token.type === 'report_math' ? 'math' : 'text';
       const text = token.type.endsWith('break') ? ' ' : token.content;
-      parts.push({ kind, text: kind === 'text' ? applyTypographyRules(text) : text, bold: boldDepth > 0, italic: italicDepth > 0 });
+      parts.push({ kind, text: kind === 'text' ? applyTypographyRules(text, true) : text, bold: boldDepth > 0, italic: italicDepth > 0 });
     }
   }
   return parts;

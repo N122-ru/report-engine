@@ -1,15 +1,14 @@
 import React from 'react';
-import { CheckCircle, Wand2, XCircle } from 'lucide-react';
+import { CheckCircle, XCircle } from 'lucide-react';
 import type { PreviewLinterStatus } from '../services/previewLinter';
 import { Icon } from './Icon';
 
 interface PreviewLinterPanelProps {
   hasReportText: boolean;
   linterStatus: PreviewLinterStatus;
-  onAutofix: () => void;
 }
 
-export const PreviewLinterPanel: React.FC<PreviewLinterPanelProps> = ({ hasReportText, linterStatus, onAutofix }) => (
+export const PreviewLinterPanel: React.FC<PreviewLinterPanelProps> = ({ hasReportText, linterStatus }) => (
 !hasReportText ? (
           <p role="status" className="mx-auto w-full max-w-xl text-xs text-slate-600">Нет текста для проверки</p>
         ) : (
@@ -41,13 +40,7 @@ export const PreviewLinterPanel: React.FC<PreviewLinterPanelProps> = ({ hasRepor
                     <Icon icon={CheckCircle} size="md" /> Готово
                   </span>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={onAutofix}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition-colors"
-                  >
-                    <Icon icon={Wand2} size="sm" /> Исправить автоматически
-                  </button>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-red-100 px-3 py-1.5 text-xs font-bold text-red-800">Есть замечания</span>
                 )}
               </div>
             </div>

@@ -52,13 +52,13 @@ def _join(parts: list) -> str:
         return "Источник"
     text = chunks[0]
     for chunk in chunks[1:]:
-        text += f" – {chunk}"
+        text += f"\u00a0— {chunk}"
     return re.sub(r"\.{2,}", ".", text)
 
 
 def format_reference(ref: dict) -> str:
     """Format a GOST R 7.0.5 entry with the report body's Russian typography."""
-    return apply_typography_rules(_compose_reference(ref))
+    return apply_typography_rules(_compose_reference(ref), preserve_dashes=True)
 
 
 def _compose_reference(ref: dict) -> str:
@@ -97,12 +97,12 @@ def _compose_reference(ref: dict) -> str:
         head = title or "Электронный ресурс"
         text = f"{head} : [Электронный ресурс]."
         if url:
-            text += f" – URL: {url}"
+            text += f"\u00a0— URL: {url}"
             if details:
                 text += f" (дата обращения: {details})"
             text += "."
         elif details:
-            text += f" – {details}."
+            text += f"\u00a0— {details}."
         return re.sub(r"\.{2,}", ".", text)
 
     # Books and standards share the author/title/publication/details format.

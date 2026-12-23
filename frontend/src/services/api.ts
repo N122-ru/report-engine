@@ -111,6 +111,19 @@ export async function verifyExternalFile(file: File): Promise<LinterResult> {
   return res.json();
 }
 
+/** Request read-only, source-positioned punctuation suggestions. */
+export async function reviewDashes(content: string): Promise<import('./typographyReview').ReviewSuggestion[]> {
+  const res = await fetchWithTimeout(`${API_BASE}/api/review/dashes`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ content }),
+  }, 30_000);
+  if (!res.ok) throw new Error('Не удалось проверить типографику');
+  const data = await res.json();
+  if (!Array.isArray(data.suggestions)) throw new Error('Некорректный ответ проверки');
+  return data.suggestions;
+}
+
 export async function autofixMarkdown(content: string): Promise<{ fixed_content: string; fixes_applied: string[] }> {
   const formData = new FormData();
   formData.append('content', content);

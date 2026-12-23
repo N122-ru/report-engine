@@ -100,3 +100,41 @@ test('a formula near a page split remains one intact inline part', () => {
   assert.deepEqual(formulas.map(part => part.text), [String.raw`x_{a_b} + \frac{1}{2}`]);
   assert.equal(pages.flat().filter(block => block.type === 'p').map(textOf).join(''), textOf(source));
 });
+
+test('long tables repeat their header and retain data rows in order with one caption', () => {
+  const rows = ['| Header | Value |', ...Array.from({ length: 80 }, (_, i) => `| Row ${i} | Value ${i} |`)];
+  const table = { id: 'long', type: 'table', data: { dataRows: rows, caption: 'Table 1' }, estHeight: estimateTableHeight(rows, 'Table 1') };
+  const pages = paginatePreviewBlocks([table, paragraph('Following marker')]);
+  const fragments = pages.flat().filter(block => block.type === 'table');
+  assert.ok(fragments.length > 1);
+  assert.ok(fragments.every(block => block.data.dataRows[0] === rows[0]));
+  assert.deepEqual(fragments.flatMap(block => block.data.dataRows.slice(1)), rows.slice(1));
+  assert.deepEqual(fragments.map(block => !!block.data.continuation), fragments.map((_, i) => i > 0));
+  assert.ok(pages.every(page => pageHeight(page) <= 690));
+  assert.equal(pages.flat().at(-1).data.text, 'Following marker');
+});
+
+test('a row taller than a page is continued without losing cell text', () => {
+  const value = 'Long content '.repeat(400).trim();
+  const rows = ['| Header | Value |', `| Label | ${value} |`];
+  const table = { id: 'oversized', type: 'table', data: { dataRows: rows, caption: 'Table 1' }, estHeight: estimateTableHeight(rows, 'Table 1') };
+  const pages = paginatePreviewBlocks([table]);
+  const fragments = pages.flat();
+  assert.ok(fragments.length > 1 && fragments.length < 100);
+  assert.ok(pages.every(page => pageHeight(page) <= 690));
+  assert.equal(fragments.flatMap(block => block.data.splitCells?.[1] || []).map(part => part.text).join(''), value);
+  assert.equal(fragments.flatMap(block => block.data.splitCells?.[0] || []).map(part => part.text).join(''), 'Label');
+});
+
+test('long listings continue without losing lines and retain the caption only initially', () => {
+  const codeLines = Array.from({ length: 76 }, (_, i) => `print(${i})`);
+  codeLines[20] = '';
+  const listing = { id: 'listing', type: 'code', data: { codeLines, code: codeLines.join('\n'), caption: 'Listing 1' }, estHeight: 28 + codeLines.length * 15 };
+  const pages = paginatePreviewBlocks([listing, paragraph('Following marker')]);
+  const fragments = pages.flat().filter(block => block.type === 'code');
+  assert.ok(fragments.length > 1);
+  assert.deepEqual(fragments.flatMap(block => block.data.codeLines), codeLines);
+  assert.deepEqual(fragments.map(block => !!block.data.continuation), fragments.map((_, i) => i > 0));
+  assert.ok(pages.every(page => pageHeight(page) <= 690));
+  assert.equal(pages.flat().at(-1).data.text, 'Following marker');
+});

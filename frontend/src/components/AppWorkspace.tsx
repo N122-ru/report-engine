@@ -45,7 +45,6 @@ interface AppWorkspaceProps {
   onOpenTableModal: () => void;
   onRegisterInsert: (insert: ((text: string) => void) | null) => void;
   editorSelectionRef: React.RefObject<EditorSelection>;
-  onAutofix: () => void;
   onHeadingAlignmentChange: (align: 'left' | 'center') => void;
   onPageNumberingChange: (position: 'center' | 'right' | 'none') => void;
   onPageBreakBeforeH1Change: (value: boolean) => void;
@@ -83,7 +82,6 @@ export const AppWorkspace: React.FC<AppWorkspaceProps> = ({
   onOpenTableModal,
   onRegisterInsert,
   editorSelectionRef,
-  onAutofix,
   onHeadingAlignmentChange,
   onPageNumberingChange,
   onPageBreakBeforeH1Change,
@@ -275,7 +273,6 @@ export const AppWorkspace: React.FC<AppWorkspaceProps> = ({
           meta={meta}
           content={content}
           images={images}
-          onAutofix={onAutofix}
           headingAlignment={meta.heading_alignment || 'center'}
           onHeadingAlignmentChange={onHeadingAlignmentChange}
           pageNumbering={meta.page_numbering || 'center'}

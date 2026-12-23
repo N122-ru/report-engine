@@ -3,7 +3,7 @@ import type * as React from 'react';
 import { ReportMetadata } from '../types';
 import { extractMarkdownImageSources, normalizeLineEndings } from '../services/markdown';
 import { isExternalImageRef, resolveImageName } from '../services/imageRefs';
-import { autofixMarkdown, generateDocument, importDocx } from '../services/api';
+import { generateDocument, importDocx } from '../services/api';
 import { getSessionImages, serializeMetadata } from '../services/session';
 import { recoverSessionImages } from '../services/imageRecovery';
 import { getStoredImages } from '../services/imageStore';
@@ -259,16 +259,6 @@ export const useReportActions = ({
     }
   };
 
-  const handleAutofix = async () => {
-    try {
-      const res = await autofixMarkdown(content);
-      setContent(normalizeLineEndings(res.fixed_content));
-      showToast(`Применено исправлений: ${res.fixes_applied.length}`);
-    } catch {
-      showToast('Ошибка при автоисправлении');
-    }
-  };
-
   const handleExportJson = async () => {
     try {
       const exportedImages = await Promise.all(images.map(async file => ({
@@ -450,7 +440,6 @@ export const useReportActions = ({
     handleDownloadDocx,
     handleDownloadPdf,
     handleDownloadTitleOnly,
-    handleAutofix,
     handleExportJson,
     handleExportProfile,
     handleImportProfile,

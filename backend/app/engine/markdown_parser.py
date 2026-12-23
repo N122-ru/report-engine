@@ -158,6 +158,10 @@ def _extract_figure_title_and_number(s: str) -> Tuple[Optional[str], Optional[st
     num = num_str if num_str else None
     raw_title = m.group(2) if m.group(2) else ""
     title = raw_title.strip().rstrip("*_").strip()
+    if title and num:
+        separator = re.match(r'^(?:\*{1,2}|_{1,2})?\s*(?:рисунок|рис\.?)\s*\d+(?:\.\d+)*\s*([-–—])', s, re.IGNORECASE)
+        if separator:
+            title = f"Рисунок {num} {separator.group(1)} {title}"
     return (title if title else None), num
 
 
@@ -194,7 +198,10 @@ def _lookup_image_layout(src: str, layouts: Dict[str, dict]) -> dict:
 def _emit_figure(doc, img_src: str, img_alt: str, images_dict, figure_number: "int | str", hide_captions: bool, layout: Optional[dict] = None):
     """Render a centered image with zero first-line indent and a figure caption."""
     layout = layout or {}
-    figure_caption = clean_figure_caption(img_alt, figure_number)
+    figure_caption = clean_figure_caption(img_alt, figure_number, preserve_dashes=True)
+    separator = re.match(r"^(?:рисунок|рис\.?)\s*\d+(?:\.\d+)*\s*([-–—])", img_alt, re.IGNORECASE)
+    if separator:
+        figure_caption = figure_caption.replace("\u00a0— ", f"\u00a0{separator.group(1)} ", 1)
 
     p_img = doc.add_paragraph()
     p_img.alignment = {
@@ -373,7 +380,7 @@ def render_markdown_to_docx(
             inline_tok = tokens[idx + 1] if idx + 1 < n else None
             # Flatten AST children so raw Markdown delimiters do not leak into DOCX.
             title_text = _inline_plain_text(inline_tok)
-            clean_title = clean_heading_text(title_text)
+            clean_title = clean_heading_text(title_text, preserve_dashes=True)
             last_heading_text = clean_title
 
             # Empty headings must not produce orphaned empty paragraphs.
@@ -654,6 +661,7 @@ def render_markdown_to_docx(
                 # Preserve manual numbers; otherwise assign the next free number.
                 table_title = "Исходные данные и параметры"
                 explicit_table_num: Optional[str] = None
+                table_separator = "—"
                 if doc.paragraphs:
                     last_p = doc.paragraphs[-1]
                     last_text = last_p.text.strip()
@@ -668,6 +676,8 @@ def render_markdown_to_docx(
                             if candidate:
                                 table_title = candidate
                             explicit_table_num = m_tbl.group(1)
+                            if sep in ("-", "–", "—"):
+                                table_separator = sep
                             p_elem = last_p._p
                             if p_elem.getparent() is not None:
                                 p_elem.getparent().remove(p_elem)
@@ -689,9 +699,10 @@ def render_markdown_to_docx(
                         table_counter += 1
                     table_number = str(table_counter)
                 used_table_numbers.add(str(table_number))
-                tbl_caption_text = clean_table_caption(table_title, table_number)
+                tbl_caption_text = clean_table_caption(table_title, table_number, preserve_dashes=True)
+                tbl_caption_text = tbl_caption_text.replace("\u00a0— ", f"\u00a0{table_separator} ", 1)
 
-                # GOST 7.32 section 6.8.2: caption above the table, left-aligned,
+                # GOST 7.32-2017 section 6.6.3: caption above the table, left-aligned,
                 # no first-line indent, number and title separated by a dash.
                 if not hide_captions:
                     p_tbl_cap = doc.add_paragraph()
@@ -964,7 +975,7 @@ def _render_text_with_latex(paragraph, text_content: str, is_bold: bool = False,
     matches = list(math_pattern.finditer(text_content))
 
     if not matches:
-        clean_text = apply_typography_rules(text_content)
+        clean_text = apply_typography_rules(text_content, preserve_dashes=True)
         r = paragraph.add_run(clean_text)
         r.font.name = "Times New Roman"
         r.font.size = base_font_size
@@ -977,7 +988,7 @@ def _render_text_with_latex(paragraph, text_content: str, is_bold: bool = False,
         start, end = match.span()
         if start > last_idx:
             pre_text = text_content[last_idx:start]
-            clean_text = apply_typography_rules(pre_text)
+            clean_text = apply_typography_rules(pre_text, preserve_dashes=True)
             r = paragraph.add_run(clean_text)
             r.font.name = "Times New Roman"
             r.font.size = base_font_size
@@ -1000,7 +1011,7 @@ def _render_text_with_latex(paragraph, text_content: str, is_bold: bool = False,
 
     if last_idx < len(text_content):
         post_text = text_content[last_idx:]
-        clean_text = apply_typography_rules(post_text)
+        clean_text = apply_typography_rules(post_text, preserve_dashes=True)
         r = paragraph.add_run(clean_text)
         r.font.name = "Times New Roman"
         r.font.size = base_font_size
@@ -1027,19 +1038,7 @@ def _render_inline_runs(paragraph, children, latex_mode: str = "omml", base_bold
             italic_depth -= 1
         elif child.type == "code_inline":
             # Inline code shares the body's Times New Roman 14 pt font.
-            # Nonbreaking hyphens keep MAC addresses and binary chains together.
-            code_text = child.content
-            code_text = re.sub(
-                r'\b[0-9A-Fa-f]{2}(?:-[0-9A-Fa-f]{2}){5}\b',
-                lambda m: m.group(0).replace('-', '\u2011'),
-                code_text
-            )
-            code_text = re.sub(
-                r'\b[01]{8}(?:-[01]{8})+\b',
-                lambda m: m.group(0).replace('-', '\u2011'),
-                code_text
-            )
-            run = paragraph.add_run(code_text)
+            run = paragraph.add_run(child.content)
             run.font.name = "Times New Roman"
             run.font.size = base_font_size
             # Use black equation text under GOST, not colored text.

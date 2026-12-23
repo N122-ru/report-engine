@@ -8,3 +8,28 @@ body {
   color: #0f172a;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
 }
+
+/* Only the space left by the action buttons is available for branding. */
+.report-brand {
+  container: report-brand / inline-size;
+}
+
+@container report-brand (width < 21rem) {
+  .brand-version { display: none; }
+}
+
+@container report-brand (width < 19rem) {
+  .brand-standard { display: none; }
+}
+
+@container report-brand (width < 14rem) {
+  .brand-subtitle { display: none; }
+}
+
+@container report-brand (width < 10rem) {
+  .brand-details { @apply sr-only; }
+}
+
+@container report-brand (width < 2.25rem) {
+  .brand-logo { display: none; }
+}

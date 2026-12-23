@@ -65,22 +65,22 @@ export const Header: React.FC<HeaderProps> = ({
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 flex h-14 w-full items-center justify-between border-b border-slate-200 bg-white px-2.5 sm:px-6 shadow-sm">
+    <header className="sticky top-0 z-40 flex h-14 w-full shrink-0 items-center gap-2 lg:gap-4 border-b border-slate-200 bg-white px-2 sm:px-4 lg:px-6 shadow-sm">
       {/* Logo and title. */}
-      <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
-        <div className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-lg bg-blue-600 text-white shadow-sm shrink-0">
+      <div className="report-brand flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+        <div className="brand-logo flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-lg bg-blue-600 text-white shadow-sm shrink-0">
           <Icon icon={FileCheck2} size="lg" />
         </div>
-        <div className="min-w-0">
+        <div className="brand-details min-w-0">
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <h1 className="text-xs sm:text-sm font-bold text-slate-900 tracking-tight truncate">
-              Конструктор<span className="hidden min-[400px]:inline"> отчётов</span>
+            <h1 aria-label="Конструктор отчётов" className="text-xs sm:text-sm font-bold text-slate-900 tracking-tight truncate">
+              Конструктор<span className="brand-subtitle"> отчётов</span>
             </h1>
-            <span className="rounded bg-slate-100 border border-slate-200 px-1 sm:px-1.5 py-0.5 text-[9px] sm:text-[10px] font-medium text-slate-600 shrink-0 hidden sm:inline-block">
+            <span className="rounded bg-slate-100 border border-slate-200 px-1 sm:px-1.5 py-0.5 text-[9px] sm:text-[10px] font-medium text-slate-600 brand-standard shrink-0">
               ГОСТ 7.32
             </span>
             {appVersion && (
-              <span className="text-[9px] sm:text-[10px] text-slate-400 shrink-0">v{appVersion}</span>
+              <span className="brand-version text-[10px] text-slate-500 shrink-0">v{appVersion}</span>
             )}
           </div>
           {meta.university && (
@@ -92,26 +92,28 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Action toolbar. */}
-      <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+      <div className="flex items-center gap-1 lg:gap-2 shrink-0 whitespace-nowrap">
         {/* File menu for opening and saving projects. */}
         <div className="relative" ref={fileMenuRef}>
           <button
             type="button"
             onClick={() => setIsFileMenuOpen(!isFileMenuOpen)}
-            className={`flex items-center gap-1 sm:gap-1.5 rounded-lg border px-1.5 sm:px-2.5 py-1.5 text-xs font-semibold transition-all ${
+            className={`flex items-center gap-1 lg:gap-1.5 rounded-lg border max-[350px]:px-1 px-1.5 lg:px-2.5 py-1.5 text-xs font-semibold transition-colors ${
               isFileMenuOpen
                 ? 'bg-slate-100 border-slate-400 text-slate-900 shadow-sm'
                 : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
             }`}
+            aria-label="Файл"
+            aria-expanded={isFileMenuOpen}
             title="Операции с файлами проекта и импортом отчёта"
           >
             <Icon icon={FolderOpen} size="sm" className="text-slate-500" />
             <span className="hidden sm:inline">Файл</span>
-            <Icon icon={ChevronDown} size="sm" className={`text-slate-400 transition-transform ${isFileMenuOpen ? 'rotate-180' : ''}`} />
+            <Icon icon={ChevronDown} size="sm" className={`max-[360px]:hidden text-slate-400 transition-transform ${isFileMenuOpen ? 'rotate-180' : ''}`} />
           </button>
 
           {isFileMenuOpen && (
-            <div className="absolute left-0 top-full mt-1.5 w-52 max-w-[calc(100vw-20px)] rounded-xl bg-white border border-slate-200 shadow-xl p-1.5 z-50 text-xs space-y-0.5">
+            <div className="absolute left-0 top-full mt-1.5 whitespace-normal w-52 max-w-[calc(100vw-20px)] rounded-xl bg-white border border-slate-200 shadow-xl p-1.5 z-50 text-xs space-y-0.5">
               <button
                 type="button"
                 onClick={() => {
@@ -183,6 +185,11 @@ export const Header: React.FC<HeaderProps> = ({
                 <Icon icon={Save} size="sm" className="text-purple-600" />
                 <span>Экспортировать профиль (.json)</span>
               </button>
+              {appVersion && (
+                <p className="border-t border-slate-100 px-2.5 pt-2 pb-1 text-[11px] text-slate-500">
+                  Версия {appVersion}
+                </p>
+              )}
             </div>
           )}
         </div>
@@ -191,36 +198,36 @@ export const Header: React.FC<HeaderProps> = ({
           type="button"
           onClick={onOpenGuide}
           aria-label="Шпаргалка по отчёту"
-          className="inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-lg border border-slate-300 bg-white px-1.5 sm:px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+          className="inline-flex items-center justify-center gap-1 lg:gap-1.5 rounded-lg border border-slate-300 bg-white max-[350px]:px-1 px-1.5 lg:px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
         >
           <Icon icon={BookOpen} size="sm" aria-hidden="true" />
           <span className="hidden min-[1280px]:inline">Шпаргалка</span>
         </button>
 
-        <div className="h-4 w-px bg-slate-200 hidden sm:block" />
+        <div className="h-4 w-px bg-slate-200 hidden lg:block" />
 
         {/* AI prompt, MCP agent, and external audit tools. */}
-        <div className="flex items-center gap-1 sm:gap-1.5">
+        <div className="flex items-center gap-1 lg:gap-1.5">
           <button
             type="button"
             onClick={onOpenMcpModal}
-            className="flex items-center gap-1 sm:gap-1.5 rounded-lg border border-slate-300 bg-white px-1.5 sm:px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 active:scale-95 transition-all shadow-none"
+            className="flex items-center gap-1 lg:gap-1.5 rounded-lg border border-slate-300 bg-white max-[350px]:px-1 px-1.5 lg:px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 active:scale-95 transition-colors shadow-none"
             title="Подключить ИИ-агента через MCP"
           >
             <Icon icon={Plug} size="sm" className="text-slate-500" />
-            <span className="hidden sm:inline">ИИ-агент (MCP)</span>
-            <span className="sm:hidden">MCP</span>
+            <span className="hidden lg:inline">ИИ-агент (MCP)</span>
+            <span className="lg:hidden">MCP</span>
           </button>
 
           <button
             type="button"
             onClick={onOpenAiModal}
-            className="flex items-center gap-1 sm:gap-1.5 rounded-lg border border-slate-300 bg-white px-1.5 sm:px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 active:scale-95 transition-all shadow-none"
+            className="flex items-center gap-1 lg:gap-1.5 rounded-lg border border-slate-300 bg-white max-[350px]:px-1 px-1.5 lg:px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 active:scale-95 transition-colors shadow-none"
             title="Сгенерировать промпт и импортировать ответ ИИ"
           >
             <Icon icon={Bot} size="sm" className="text-slate-500" />
-            <span className="hidden sm:inline">Промпт для ИИ</span>
-            <span className="sm:hidden">ИИ</span>
+            <span className="hidden lg:inline">Промпт для ИИ</span>
+            <span className="lg:hidden">ИИ</span>
           </button>
 
           <button
@@ -242,10 +249,10 @@ export const Header: React.FC<HeaderProps> = ({
             type="button"
             onClick={onDownloadDocx}
             disabled={isGenerating}
-            className="flex items-center gap-1 sm:gap-1.5 rounded-l-lg bg-blue-600 px-2 sm:px-3.5 py-1.5 text-xs font-bold text-white hover:bg-blue-700 active:scale-95 disabled:opacity-50 transition-all border-r border-blue-500"
+            className="flex items-center gap-1 lg:gap-1.5 rounded-l-lg bg-blue-600 px-2 lg:px-3.5 py-1.5 text-xs font-bold text-white hover:bg-blue-700 active:scale-95 disabled:opacity-50 transition-colors border-r border-blue-500"
             title="Сгенерировать и скачать полный отчет (.docx)"
           >
-            <Icon icon={Download} size="sm" />
+            <Icon icon={Download} size="sm" className="max-[380px]:hidden" />
             <span>{isGenerating ? 'Сборка...' : <><span className="hidden sm:inline">Скачать </span>.DOCX</>}</span>
           </button>
 
@@ -253,14 +260,15 @@ export const Header: React.FC<HeaderProps> = ({
             type="button"
             onClick={() => setIsExportMenuOpen(!isExportMenuOpen)}
             disabled={isGenerating}
-            className="rounded-r-lg bg-blue-600 px-1.5 sm:px-2 py-1.5 text-xs font-bold text-white hover:bg-blue-700 active:scale-95 disabled:opacity-50 transition-all self-stretch flex items-center justify-center"
+            className="rounded-r-lg bg-blue-600 max-[350px]:px-1 px-1.5 lg:px-2 py-1.5 text-xs font-bold text-white hover:bg-blue-700 active:scale-95 disabled:opacity-50 transition-colors self-stretch flex items-center justify-center"
+            aria-expanded={isExportMenuOpen}
             title="Другие форматы экспорта"
           >
             <Icon icon={ChevronDown} size="sm" className={`transition-transform ${isExportMenuOpen ? 'rotate-180' : ''}`} />
           </button>
 
           {isExportMenuOpen && (
-            <div className="absolute right-0 top-full mt-1.5 w-56 max-w-[calc(100vw-20px)] rounded-xl bg-white border border-slate-200 shadow-xl p-1.5 z-50 text-xs space-y-0.5">
+            <div className="absolute right-0 top-full mt-1.5 whitespace-normal w-56 max-w-[calc(100vw-20px)] rounded-xl bg-white border border-slate-200 shadow-xl p-1.5 z-50 text-xs space-y-0.5">
               {pdfExportEnabled ? (
                 <button
                   type="button"

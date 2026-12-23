@@ -14,12 +14,8 @@ body {
   container: report-brand / inline-size;
 }
 
-@container report-brand (width < 21rem) {
+@container report-brand (width < 17rem) {
   .brand-version { display: none; }
-}
-
-@container report-brand (width < 19rem) {
-  .brand-standard { display: none; }
 }
 
 @container report-brand (width < 14rem) {

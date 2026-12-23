@@ -76,9 +76,6 @@ export const Header: React.FC<HeaderProps> = ({
             <h1 aria-label="Конструктор отчётов" className="text-xs sm:text-sm font-bold text-slate-900 tracking-tight truncate">
               Конструктор<span className="brand-subtitle"> отчётов</span>
             </h1>
-            <span className="rounded bg-slate-100 border border-slate-200 px-1 sm:px-1.5 py-0.5 text-[9px] sm:text-[10px] font-medium text-slate-600 brand-standard shrink-0">
-              ГОСТ 7.32
-            </span>
             {appVersion && (
               <span className="brand-version text-[10px] text-slate-500 shrink-0">v{appVersion}</span>
             )}

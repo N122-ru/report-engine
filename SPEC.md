@@ -44,6 +44,11 @@ standards compliance or institution-specific requirements.
   DOCX. Empty Markdown is neutral, not a successful report; references alone are not a body.
 - Typography fixes are explicit operations, not silent rewriting of factual data.
   Browser spellcheck highlights possible mistakes without automatic correction.
+- POST `/api/review/dashes` accepts JSON with a `content` string and returns
+  read-only suggestions with UTF-16 offsets. MCP lint exposes the same review
+  under `dash_review`. An editor replacement requires the original snapshot
+  and exact source slice. Skipping a suggestion lasts for the current review.
+  Preview and export preserve the selected separators.
 - Bibliography records are `book`, `article`, `website`, or `standard` entries in
   `meta.references`. The final source section is generated in preview and DOCX;
   numbered citations such as `[1]` belong in body text. Python and TypeScript
